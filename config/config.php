@@ -10,9 +10,10 @@ require_once __DIR__ . '/autoload.php';
 // Application constants
 define('APP_NAME', Env::get('APP_NAME', 'Washington Healthcare EMDM'));
 define('APP_VERSION', Env::get('APP_VERSION', '1.0.0'));
-define('APP_ENV', Env::get('APP_ENV', 'production'));
-define('APP_DEBUG', Env::get('APP_DEBUG', 'false') === 'true');;
-define('APP_URL', Env::get('APP_URL', 'https://wm-hrms.free.nf/'));
+// Local-host defaults — override via .env or server env vars when deploying.
+define('APP_ENV', Env::get('APP_ENV', 'local'));
+define('APP_DEBUG', Env::get('APP_DEBUG', 'true') === 'true');
+define('APP_URL', Env::get('APP_URL', 'http://localhost/htdocs'));
 define('APP_TIMEZONE', Env::get('APP_TIMEZONE', 'Africa/Addis_Ababa'));
 
 // Set timezone

@@ -98,12 +98,13 @@ class Env {
      * @return array
      */
     public static function getDatabaseConfig(): array {
+        // Local-host defaults — override via .env or server env vars when deploying.
         return [
-            'host'     => self::get('DB_HOST', 'sql113.infinityfree.com'),
+            'host'     => self::get('DB_HOST', '127.0.0.1'),
             'port'     => self::get('DB_PORT', '3306'),
-            'database' => self::get('DB_DATABASE', 'if0_42378730_whris'),
-            'username' => self::get('DB_USERNAME', 'if0_42378730'),
-            'password' => self::get('DB_PASSWORD', 'GddEEnr5Og'),
+            'database' => self::get('DB_DATABASE', 'whris'),
+            'username' => self::get('DB_USERNAME', 'root'),
+            'password' => self::get('DB_PASSWORD', ''),
             'charset'  => self::get('DB_CHARSET', 'utf8mb4'),
             'collation'=> self::get('DB_COLLATION', 'utf8mb4_unicode_ci'),
         ];
@@ -133,9 +134,9 @@ class Env {
      */
     public static function getAppConfig(): array {
         return [
-            'env'           => self::get('APP_ENV', 'production'),
-            'debug'         => self::get('APP_DEBUG', 'false') === 'true',
-            'url'           => self::get('APP_URL', 'https://wm-hrms.free.nf/'),
+            'env'           => self::get('APP_ENV', 'local'),
+            'debug'         => self::get('APP_DEBUG', 'true') === 'true',
+            'url'           => self::get('APP_URL', 'http://localhost/htdocs'),
             'timezone'      => self::get('APP_TIMEZONE', 'Africa/Addis_Ababa'),
             'locale'        => self::get('APP_LOCALE', 'en'),
             'name'          => self::get('APP_NAME', 'Washington Healthcare EMDM'),
