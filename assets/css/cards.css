@@ -1,0 +1,309 @@
+/* ============================================================
+   Card Component Styles
+   Washington Healthcare EMDM
+   ============================================================ */
+
+.card {
+  background: var(--white);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: box-shadow var(--transition-fast);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--gap-card) var(--gap-section);
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+}
+
+.card-header-title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin: 0;
+}
+
+.card-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-body {
+  padding: var(--gap-section);
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap-element);
+  padding: var(--gap-card) var(--gap-section);
+  border-top: 1px solid var(--border);
+  background: var(--bg-light);
+}
+
+/* Stat Card */
+.stat-card {
+  background: var(--white);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  padding: var(--gap-section);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-element);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stat-card-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.25rem;
+}
+
+
+
+
+.stat-card-label {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.stat-card-value {
+  
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.2;
+}
+
+.stat-card-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+.stat-card-trend.up {
+  
+  color: var(--text-muted);
+}
+
+.stat-card-trend.down {
+  background: rgba(230, 57, 70, 0.1);
+  color: var(--danger);
+}
+
+/* Profile Card */
+.profile-card {
+  background: var(--white);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  text-align: center;
+}
+
+.profile-card-cover {
+  height: 100px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+
+.profile-card-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 4px solid var(--white);
+  margin: -45px auto 0;
+  background: var(--bg-light);
+  object-fit: cover;
+}
+
+.profile-card-body {
+  padding: var(--gap-card) var(--gap-section) var(--gap-section);
+}
+
+.profile-card-name {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 2px;
+}
+
+.profile-card-role {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: var(--gap-element);
+}
+
+/* Alert Card */
+.alert-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-element);
+  padding: var(--gap-card);
+  border-radius: var(--card-radius);
+  border-left: 4px solid;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  margin-bottom: var(--gap-card);
+}
+
+.alert-card.critical { border-left-color: var(--danger); background: rgba(230, 57, 70, 0.04); }
+.alert-card.warning { border-left-color: var(--warning); background: rgba(244, 162, 97, 0.04); }
+.alert-card.info { border-left-color: var(--secondary); background: rgba(46, 134, 171, 0.04); }
+.alert-card.success { border-left-color: var(--success); background: rgba(45, 198, 83, 0.04); }
+
+.alert-card-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.alert-card.critical .alert-card-icon { background: rgba(230, 57, 70, 0.1); color: var(--danger); }
+.alert-card.warning .alert-card-icon { background: rgba(244, 162, 97, 0.1); color: var(--warning); }
+.alert-card.info .alert-card-icon { background: rgba(46, 134, 171, 0.1); color: var(--secondary); }
+.alert-card.success .alert-card-icon { background: rgba(45, 198, 83, 0.1); color: var(--success); }
+
+.alert-card-content {
+  flex: 1;
+}
+
+.alert-card-title {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text-dark);
+  margin-bottom: 2px;
+}
+
+.alert-card-text {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.alert-card-time {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Document Card */
+.doc-card {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-element);
+  padding: var(--gap-card);
+  background: var(--white);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  transition: all var(--transition-fast);
+}
+
+.doc-card:hover {
+  border-color: var(--secondary);
+}
+
+.doc-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.doc-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-card-name {
+  font-weight: 500;
+  font-size: 0.9375rem;
+  color: var(--text-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doc-card-meta {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+/* Empty State Card */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px var(--gap-section);
+  text-align: center;
+}
+
+.empty-state-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: var(--text-muted);
+  margin-bottom: var(--gap-card);
+}
+
+.empty-state-title {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+
+.empty-state-text {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  max-width: 400px;
+}

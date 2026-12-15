@@ -1,0 +1,163 @@
+/* ============================================================
+   Mobile-First Responsive Overrides
+   Washington Healthcare EMDM
+   ============================================================ */
+
+@media (max-width: 1199px) {
+  .col-xl-1, .col-xl-2, .col-xl-3, .col-xl-4,
+  .col-xl-5, .col-xl-6, .col-xl-7, .col-xl-8,
+  .col-xl-9, .col-xl-10, .col-xl-11, .col-xl-12 {
+    flex: 0 0 100%;
+  }
+}
+
+@media (max-width: 991px) {
+  .col-lg-1, .col-lg-2, .col-lg-3, .col-lg-4,
+  .col-lg-5, .col-lg-6, .col-lg-7, .col-lg-8,
+  .col-lg-9, .col-lg-10, .col-lg-11, .col-lg-12 {
+    flex: 0 0 100%;
+  }
+
+  .content-area {
+    padding: var(--gap-card);
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-element);
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-element);
+  }
+
+  .table-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .table-toolbar-left,
+  .table-toolbar-right {
+    width: 100%;
+  }
+
+  .pagination {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .form-row .form-group {
+    min-width: 100%;
+  }
+
+  .wizard-steps {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .wizard-step-connector {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .col-md-1, .col-md-2, .col-md-3, .col-md-4,
+  .col-md-5, .col-md-6, .col-md-7, .col-md-8,
+  .col-md-9, .col-md-10, .col-md-11, .col-md-12 {
+    flex: 0 0 100%;
+  }
+
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.25rem; }
+  h3 { font-size: 1.125rem; }
+
+  .stat-card-value {
+    font-size: 1.5rem;
+  }
+
+  .btn-lg {
+    padding: 12px 20px;
+    font-size: 0.9375rem;
+  }
+
+  .toast-container {
+    left: 10px;
+    right: 10px;
+    max-width: none;
+  }
+
+  .alert-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .alert-banner-dismiss {
+    margin-left: 0;
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 575px) {
+  .col-sm-1, .col-sm-2, .col-sm-3, .col-sm-4,
+  .col-sm-5, .col-sm-6, .col-sm-7, .col-sm-8,
+  .col-sm-9, .col-sm-10, .col-sm-11, .col-sm-12 {
+    flex: 0 0 100%;
+  }
+
+  .container {
+    padding: 0 var(--gap-card);
+  }
+
+  .content-area {
+    padding: var(--gap-element);
+  }
+
+  .card-body {
+    padding: var(--gap-card);
+  }
+
+  .card-header,
+  .card-footer {
+    padding: var(--gap-card);
+  }
+
+  .input-group {
+    flex-direction: column;
+  }
+
+  .input-group .form-control,
+  .input-group .input-group-text {
+    border-radius: var(--input-radius) !important;
+    border: 1px solid var(--border) !important;
+    width: 100%;
+  }
+
+  .input-group .input-group-text {
+    justify-content: center;
+  }
+}
+
+/* Touch-friendly tap targets */
+@media (pointer: coarse) {
+  .btn,
+  .nav-item,
+  .pagination-btn,
+  .form-check-input,
+  .form-switch-input {
+    min-height: 44px;
+  }
+
+  .td-actions .btn-sm {
+    padding: 8px 14px;
+    font-size: 0.875rem;
+  }
+}

@@ -1,0 +1,346 @@
+body{
+    background-color:#f6f7fa;
+}
+.emp-create-shell {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .emp-create-shell {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.emp-rail {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 18px;
+}
+.emp-rail h6 {
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 16px;
+  font-family: "Poppins", sans-serif;
+}
+.emp-rail-step {
+  display: flex;
+  gap: 10px;
+  position: relative;
+  padding-bottom: 22px;
+}
+.emp-rail-step:last-child {
+  padding-bottom: 0;
+}
+.emp-connector {
+  position: absolute;
+  left: 15px;
+  top: 30px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+.emp-rail-step:last-child .emp-connector {
+  display: none;
+}
+.emp-rail-step.done .emp-connector {
+  background: var(--accent);
+}
+.emp-rail-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 2px solid var(--border);
+  color: var(--text-muted);
+  background: #fff;
+  transition: all 0.2s ease;
+  z-index: 1;
+}
+.emp-rail-step.active .emp-rail-num {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+.emp-rail-step.done .emp-rail-num {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.emp-rail-label {
+  padding-top: 3px;
+}
+.emp-rail-t {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+.emp-rail-step.active .emp-rail-t {
+  color: var(--primary);
+}
+.emp-rail-d {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.emp-rail-progress {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.emp-progress-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.emp-progress-bar {
+  height: 6px;
+  border-radius: 4px;
+  background: var(--border);
+  overflow: hidden;
+}
+.emp-progress-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--secondary));
+  transition: width 0.3s ease;
+}
+
+/* Mobile horizontal stepper */
+.emp-rail-mobile {
+  display: none;
+}
+@media (max-width: 900px) {
+  .emp-rail {
+    display: none;
+  }
+  .emp-rail-mobile {
+    display: flex;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    overflow-x: auto;
+  }
+  .emp-mobile-dot {
+    flex: 1;
+    min-width: 30px;
+    height: 6px;
+    border-radius: 4px;
+    background: var(--border);
+  }
+  .emp-mobile-dot.done {
+    background: var(--accent);
+  }
+  .emp-mobile-dot.active {
+    background: var(--primary);
+  }
+}
+
+/* ── Card Form ── */
+.emp-card-form {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 34px;
+}
+@media (max-width: 600px) {
+  .emp-card-form {
+    padding: 22px 16px;
+  }
+}
+
+.emp-card-form .step-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+  font-family: "Poppins", sans-serif;
+}
+.emp-card-form .step-title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #122740;
+  margin-bottom: 4px;
+  font-family: "Poppins", sans-serif;
+}
+.emp-card-form .step-desc {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  margin-bottom: 24px;
+}
+
+/* Hide tab h4 titles — card-form provides its own */
+.emp-card-form h4 {
+  display: none;
+}
+
+/* ── Form Fields (scoped override inside card) ── */
+.emp-card-form .form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 0;
+}
+.emp-card-form .form-row .form-group {
+  flex: 1 1 calc(50% - 8px);
+  min-width: 220px;
+  margin-bottom: 0;
+}
+.emp-card-form .form-group {
+  margin-bottom: 16px;
+}
+.emp-card-form .form-group:last-child {
+  margin-bottom: 0;
+}
+
+.emp-card-form label.form-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 5px;
+  font-family: "Inter", sans-serif;
+}
+.emp-card-form .form-label .required {
+  color: var(--danger);
+  margin-left: 2px;
+}
+.emp-card-form .form-control,
+.emp-card-form .form-select,
+.emp-card-form textarea.form-control {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.92rem;
+  background: #fff;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.emp-card-form .form-control:focus,
+.emp-card-form .form-select:focus,
+.emp-card-form textarea.form-control:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0, 201, 167, 0.12);
+}
+.emp-card-form .form-select {
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+/* Upload box */
+.emp-card-form .form-file-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 22px;
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+  background: var(--bg-light);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+.emp-card-form .form-file:hover .form-file-label {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Switch */
+.emp-card-form .form-switch {
+  margin-bottom: 10px;
+}
+.emp-card-form .form-switch-label {
+  font-size: 0.88rem;
+}
+
+/* Helper text inside tabs */
+.emp-card-form p[style*="text-muted"] {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+/* License entry boxes */
+.emp-card-form .license-entry {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: var(--bg-light);
+}
+
+/* ── Footer Nav ── */
+.emp-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.emp-btn-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 0.55rem 1.4rem;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: "Inter", sans-serif;
+}
+.emp-btn-back {
+  border-color: var(--border);
+  color: var(--text-dark);
+  background: #fff;
+}
+.emp-btn-back:hover {
+  background: var(--bg-light);
+}
+.emp-btn-next {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.emp-btn-next:hover {
+  background: #142d55;
+  border-color: #142d55;
+}
+.emp-btn-submit {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.emp-btn-submit:hover {
+  background: #00a88a;
+  border-color: #00a88a;
+}
+
+/* Inline alerts inside card */
+.emp-card-form > .inline-alert:first-child {
+  margin-bottom: 20px;
+}
