@@ -17,6 +17,9 @@ if (!$employeeId) {
 }
 
 try {
+    // Module 1 schema (extends the existing database — idempotent).
+    Module1::ensureSchema();
+
     $emp = Database::fetchOne(
         "SELECT e.*, d.department_name, jt.title_name, jg.grade_name, wl.location_name,
                 lm.first_name as lm_first_name, lm.last_name as lm_last_name
@@ -51,6 +54,22 @@ try {
     $compliance = Database::fetchOne("SELECT * FROM compliance_health WHERE employee_id = ?", [$employeeId]);
     $documents = Database::fetchAll("SELECT * FROM employee_documents WHERE employee_id = ? AND is_active = 1 ORDER BY upload_date DESC", [$employeeId]);
     $history = Database::fetchAll("SELECT * FROM employee_history WHERE employee_id = ? ORDER BY change_date DESC LIMIT 20", [$employeeId]);
+
+    // Module 1 — repeatable sections (1.3–1.5)
+    $dependents = Database::fetchAll('SELECT * FROM employee_dependents WHERE employee_id = ? ORDER BY id', [$employeeId]);
+    $education  = Database::fetchAll('SELECT * FROM employee_education WHERE employee_id = ? ORDER BY id', [$employeeId]);
+    $languages  = Database::fetchAll('SELECT * FROM employee_languages WHERE employee_id = ? ORDER BY id', [$employeeId]);
+    $extraContacts = Database::fetchAll('SELECT * FROM employee_emergency_contacts WHERE employee_id = ? ORDER BY id', [$employeeId]);
+    $m1Training = Database::fetchAll(
+        "SELECT program_name, program_category, provider, start_date, completion_status
+         FROM training_records
+         WHERE employee_id = ? AND module1_entry = 1
+         ORDER BY start_date DESC, id DESC",
+        [$employeeId]
+    );
+
+    // Sensitive family information is restricted to authorized HR personnel (spec 1.3).
+    $canViewFamily = Auth::isMasterAdmin() || $role === 'HR_DIRECTOR';
 
     $age = Helper::age($emp['date_of_birth']);
     $yearsOfService = Helper::dateDiff($emp['hire_date'], date('Y-m-d'));
@@ -102,19 +121,198 @@ ob_start();
       </div>
       <div class="card-body">
         <div id="tab-personal" class="tab-content">
+          <?php
+          // Convenience: read-only display cell
+          $m1Cell = static function (string $label, string $value): string {
+              return '<div class="form-group"><label class="form-label">' . htmlspecialchars($label) . '</label>'
+                  . '<div class="form-control" style="background:var(--bg-light);">' . $value . '</div></div>';
+          };
+          $m1Val = static function ($v, string $fallback = 'N/A'): string {
+              return ($v === null || $v === '') ? $fallback : Helper::e((string)$v);
+          };
+          ?>
+
+          <!-- 1.1 Identity -->
+          <div class="m1-section-title">1.1 Identity</div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label">Full Name</label><div class="form-control" style="background:var(--bg-light);"><?php echo Helper::e($emp['first_name'] . ' ' . ($emp['middle_name'] ?? '') . ' ' . $emp['last_name']); ?></div></div>
-            <div class="form-group"><label class="form-label">Email</label><div class="form-control" style="background:var(--bg-light);"><?php echo Helper::e($emp['email']); ?></div></div>
+            <?php echo $m1Cell('Title', $m1Val($emp['title'] ?? null)); ?>
+            <?php echo $m1Cell('Full Name', Helper::e(trim(($emp['first_name'] ?? '') . ' ' . ($emp['middle_name'] ?? '') . ' ' . ($emp['last_name'] ?? '')))); ?>
           </div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label">Phone</label><div class="form-control" style="background:var(--bg-light);"><?php echo Helper::e($emp['phone'] ?? 'N/A'); ?></div></div>
-            <div class="form-group"><label class="form-label">Date of Birth</label><div class="form-control" style="background:var(--bg-light);"><?php echo Helper::formatDate($emp['date_of_birth']); ?></div></div>
+            <?php echo $m1Cell("Father's Name", $m1Val($emp['father_name'] ?? null)); ?>
+            <?php echo $m1Cell("Grandfather's Name", $m1Val($emp['grandfather_name'] ?? null)); ?>
           </div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label">Gender</label><div class="form-control" style="background:var(--bg-light);"><?php echo ucfirst($emp['gender'] ?? 'N/A'); ?></div></div>
-            <div class="form-group"><label class="form-label">Nationality</label><div class="form-control" style="background:var(--bg-light);"><?php echo Helper::e($emp['nationality'] ?? 'N/A'); ?></div></div>
+            <?php echo $m1Cell('Full Name in Amharic', $m1Val($emp['amharic_full_name'] ?? null)); ?>
+            <?php echo $m1Cell('Place of Birth', $m1Val($emp['place_of_birth'] ?? null)); ?>
           </div>
-          <div class="form-group"><label class="form-label">Address</label><div class="form-control" style="background:var(--bg-light);"><?php echo Helper::e($emp['address'] ?? 'N/A'); ?></div></div>
+          <div class="form-row">
+            <?php echo $m1Cell('Gender', isset($emp['gender']) && $emp['gender'] !== '' ? ucfirst($emp['gender']) : 'N/A'); ?>
+            <?php echo $m1Cell('Date of Birth', Helper::formatDate($emp['date_of_birth'])); ?>
+          </div>
+          <div class="form-row">
+            <?php echo $m1Cell('Marital Status', isset($emp['marital_status']) && $emp['marital_status'] !== '' ? ucfirst($emp['marital_status']) : 'N/A'); ?>
+            <?php echo $m1Cell('Nationality', $m1Val($emp['nationality'] ?? null)); ?>
+          </div>
+          <div class="form-row">
+            <?php echo $m1Cell('National ID (Fayda/Kebele)', $m1Val($emp['national_id'] ?? null)); ?>
+            <?php echo $m1Cell('Employee Photograph', !empty($emp['photo_path']) ? '<a href="' . Helper::e(BASE_URL . '/' . $emp['photo_path']) . '" target="_blank" rel="noopener">View photo</a>' : 'N/A'); ?>
+          </div>
+          <?php if (Module1::isForeignNationality((string)($emp['nationality'] ?? ''))): ?>
+            <div class="form-row">
+              <?php echo $m1Cell('Passport Number', $m1Val($emp['passport_number'] ?? null)); ?>
+              <?php echo $m1Cell('Passport Expiry Date', Helper::formatDate($emp['passport_expiry_date'] ?? null)); ?>
+            </div>
+            <div class="form-row">
+              <?php echo $m1Cell('Work Permit / Residence Permit No.', $m1Val($emp['work_permit_number'] ?? null)); ?>
+              <?php echo $m1Cell('Work Permit Expiry Date', Helper::formatDate($emp['work_permit_expiry_date'] ?? null)); ?>
+            </div>
+          <?php endif; ?>
+
+          <!-- 1.2 Contact & Address -->
+          <div class="m1-section-title" style="margin-top:var(--gap-card);">1.2 Contact &amp; Address</div>
+          <div class="form-row">
+            <?php echo $m1Cell('Mobile Phone', $m1Val($emp['phone'] ?? null)); ?>
+            <?php echo $m1Cell('Personal Email', $m1Val($emp['email'] ?? null)); ?>
+          </div>
+          <div class="form-row">
+            <?php echo $m1Cell('Work Email', $m1Val($emp['work_email'] ?? null)); ?>
+            <?php echo $m1Cell('House Number', $m1Val($emp['house_number'] ?? null)); ?>
+          </div>
+          <div class="form-row">
+            <?php echo $m1Cell('Residential Region', $m1Val($emp['residential_region'] ?? null)); ?>
+            <?php echo $m1Cell('Zone / Sub-city', $m1Val($emp['zone_subcity'] ?? null)); ?>
+          </div>
+          <div class="form-row">
+            <?php echo $m1Cell('Woreda', $m1Val($emp['woreda'] ?? null)); ?>
+            <?php echo $m1Cell('Permanent Address', $m1Val($emp['address'] ?? null)); ?>
+          </div>
+
+          <!-- 1.4 Emergency Contact -->
+          <div class="m1-section-title" style="margin-top:var(--gap-card);">1.4 Emergency Contact</div>
+          <div class="form-row">
+            <?php echo $m1Cell('Emergency Contact Name', $m1Val($emp['emergency_contact_name'] ?? null)); ?>
+            <?php echo $m1Cell('Relationship', $m1Val($emp['emergency_contact_relationship'] ?? null)); ?>
+          </div>
+          <div class="form-row">
+            <?php echo $m1Cell('Primary Phone', $m1Val($emp['emergency_contact_phone'] ?? null)); ?>
+            <?php echo $m1Cell('Alternate Phone', $m1Val($emp['emergency_contact_alternate_phone'] ?? null)); ?>
+          </div>
+          <?php echo $m1Cell('Contact Address', $m1Val($emp['emergency_contact_address'] ?? null)); ?>
+          <?php if (!empty($extraContacts)): ?>
+            <label class="form-label" style="margin-top:var(--gap-card);display:block;">Additional Emergency Contacts</label>
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Relationship</th><th>Phone</th><th>Alternate</th><th>Address</th></tr></thead>
+              <tbody>
+                <?php foreach ($extraContacts as $ec): ?>
+                  <tr>
+                    <td><?php echo Helper::e($ec['contact_name']); ?></td>
+                    <td><?php echo Helper::e($ec['relationship']); ?></td>
+                    <td><?php echo Helper::e($ec['phone_number']); ?></td>
+                    <td><?php echo Helper::e($ec['alternate_phone'] ?? '—'); ?></td>
+                    <td><?php echo Helper::e($ec['contact_address'] ?? '—'); ?></td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          <?php endif; ?>
+
+          <!-- 1.3 Family & Authorized Dependents (HR only) -->
+          <div class="m1-section-title" style="margin-top:var(--gap-card);">1.3 Family &amp; Authorized Dependents</div>
+          <?php if ($canViewFamily): ?>
+            <div class="form-row">
+              <?php echo $m1Cell('Spouse Full Name', $m1Val($emp['spouse_full_name'] ?? null)); ?>
+              <?php echo $m1Cell('Spouse Date of Birth', Helper::formatDate($emp['spouse_date_of_birth'] ?? null)); ?>
+            </div>
+            <?php if (!empty($dependents)): ?>
+              <table class="data-table">
+                <thead><tr><th>Full Name</th><th>DOB</th><th>Relationship</th><th>Benefits Eligible</th><th>Benefit Types</th></tr></thead>
+                <tbody>
+                  <?php foreach ($dependents as $dep): ?>
+                    <tr>
+                      <td><?php echo Helper::e($dep['full_name']); ?></td>
+                      <td><?php echo Helper::formatDate($dep['date_of_birth']); ?></td>
+                      <td><?php echo Helper::e($dep['relationship'] ?? '—'); ?></td>
+                      <td><span class="badge <?php echo (int)$dep['eligible_for_benefits'] === 1 ? 'badge-success' : 'badge-light'; ?>"><?php echo (int)$dep['eligible_for_benefits'] === 1 ? 'Yes' : 'No'; ?></span></td>
+                      <td><?php echo Helper::e($dep['benefit_eligibility_types'] ?? '—'); ?></td>
+                    </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+            <?php else: ?>
+              <p class="form-hint">No dependents recorded.</p>
+            <?php endif; ?>
+          <?php else: ?>
+            <p class="form-hint">🔒 Family information is restricted to authorized HR personnel.</p>
+          <?php endif; ?>
+
+          <!-- 1.5 Education & Qualifications -->
+          <div class="m1-section-title" style="margin-top:var(--gap-card);">1.5 Education &amp; Qualifications</div>
+          <div class="form-row">
+            <?php echo $m1Cell('Highest Qualification Level', $m1Val($emp['highest_qualification_level'] ?? null)); ?>
+            <div class="form-group"></div>
+          </div>
+          <?php if (!empty($education)): ?>
+            <table class="data-table">
+              <thead><tr><th>Level</th><th>Institution</th><th>Field of Study</th><th>Year</th><th>Country</th><th>Equivalency / COC</th></tr></thead>
+              <tbody>
+                <?php foreach ($education as $edu): ?>
+                  <tr>
+                    <td><?php echo Helper::e($edu['qualification_level']); ?></td>
+                    <td><?php echo Helper::e($edu['institution_name']); ?></td>
+                    <td><?php echo Helper::e($edu['field_of_study']); ?></td>
+                    <td><?php echo (int)$edu['year_of_graduation']; ?></td>
+                    <td><?php echo Helper::e($edu['country_of_study']); ?></td>
+                    <td>
+                      <?php if (!empty($edu['equivalency_status'])): ?>
+                        <?php echo Helper::e($edu['equivalency_status']); ?>
+                        <?php if (!empty($edu['equivalency_reference_number'])): ?>(<?php echo Helper::e($edu['equivalency_reference_number']); ?>)<?php endif; ?>
+                        <?php if (!empty($edu['equivalency_document_path'])): ?>
+                          — <a href="<?php echo Helper::e(BASE_URL . '/' . $edu['equivalency_document_path']); ?>" target="_blank" rel="noopener">Document</a>
+                        <?php endif; ?>
+                      <?php else: ?>
+                        —
+                      <?php endif; ?>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          <?php else: ?>
+            <p class="form-hint">No qualifications recorded.</p>
+          <?php endif; ?>
+
+          <?php if (!empty($languages)): ?>
+            <label class="form-label" style="margin-top:var(--gap-card);display:block;">Languages</label>
+            <table class="data-table">
+              <thead><tr><th>Language</th><th>Proficiency Level</th></tr></thead>
+              <tbody>
+                <?php foreach ($languages as $lang): ?>
+                  <tr>
+                    <td><?php echo Helper::e($lang['language']); ?></td>
+                    <td><?php echo Helper::e($lang['proficiency_level']); ?></td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          <?php endif; ?>
+
+          <?php if (!empty($m1Training)): ?>
+            <label class="form-label" style="margin-top:var(--gap-card);display:block;">Training &amp; Certifications</label>
+            <table class="data-table">
+              <thead><tr><th>Program</th><th>Category</th><th>Provider</th><th>Date</th></tr></thead>
+              <tbody>
+                <?php foreach ($m1Training as $tr): ?>
+                  <tr>
+                    <td><?php echo Helper::e($tr['program_name']); ?></td>
+                    <td><?php echo Helper::e(ucfirst($tr['program_category'])); ?></td>
+                    <td><?php echo Helper::e($tr['provider'] ?? '—'); ?></td>
+                    <td><?php echo Helper::formatDate($tr['start_date']); ?></td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          <?php endif; ?>
         </div>
 
         <div id="tab-employment" class="tab-content" style="display:none;">
