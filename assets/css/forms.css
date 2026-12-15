@@ -341,3 +341,118 @@ textarea.form-control {
   color: var(--text-muted);
   pointer-events: none;
 }
+
+/* ============================================================
+   Module 1 — Personal Information
+   Repeatable rows, conditional blocks, benefit checkboxes
+   ============================================================ */
+
+.m1-section {
+  border-top: 1px solid var(--border);
+  margin-top: var(--gap-card);
+  padding-top: var(--gap-card);
+}
+
+.m1-section:first-of-type {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.m1-section-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: var(--gap-element);
+}
+
+.m1-repeat-wrap {
+  margin-bottom: var(--gap-card);
+}
+
+.m1-repeat-row {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--bg-light);
+}
+
+.m1-repeat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: var(--gap-element);
+}
+
+.m1-row-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.m1-add-btn {
+  border-style: dashed;
+}
+
+.m1-empty-note {
+  margin-bottom: 8px;
+}
+
+.m1-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  background: var(--white);
+  transition: opacity var(--transition-fast);
+}
+
+.m1-benefits.is-off {
+  opacity: 0.45;
+}
+
+.m1-benefits .form-label {
+  margin-bottom: 0;
+}
+
+.m1-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--text-dark);
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+.m1-check input {
+  accent-color: var(--secondary);
+}
+
+.m1-equiv-block {
+  border-left: 3px solid var(--secondary);
+  padding-left: 12px;
+  margin-top: 6px;
+}
+
+.m1-equiv-block .form-row:last-child,
+.m1-equiv-block .form-group:last-child {
+  margin-bottom: 0;
+}
+
+.m1-photo-img {
+  display: block;
+  margin-top: 10px;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}

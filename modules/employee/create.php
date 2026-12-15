@@ -18,6 +18,9 @@ if (!Auth::isMasterAdmin() && !RBAC::hasPermission($role, 'employee_create')) {
     exit('Access denied.');
 }
 
+// Module 1 schema (extends the existing database — idempotent).
+Module1::ensureSchema();
+
 $step = min(10, max(1, intval($_GET['step'] ?? 1)));
 $wizardKey = 'employee_wizard';
 $error = '';
@@ -30,7 +33,7 @@ if (!isset($_SESSION[$wizardKey])) {
 
 // ── PER-STEP REQUIRED FIELD MAP ──────────────────────────────────────
 $stepRequired = [
-    1 => ['first_name' => 'First Name', 'last_name' => 'Last Name'],
+    1 => Module1::requiredStep1(), // Module 1 — Personal Information (spec R fields)
     2 => ['department_id' => 'Department', 'job_title_id' => 'Job Title', 'hire_date' => 'Hire Date'],
 ];
 
@@ -61,33 +64,137 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (!$error) {
-            foreach ($_POST as $key => $val) {
-                if ($key === 'step' || $key === 'clicked_step') continue;
-                $_SESSION[$wizardKey][$key] = $val;
-            }
-            // Handle file upload for photo on step 1
-            if ($step === 1 && !empty($_FILES['photo']['tmp_name'])) {
-                $photo = $_FILES['photo'];
-                $ext = strtolower(pathinfo($photo['name'], PATHINFO_EXTENSION));
-                $allowed = ['jpg', 'jpeg', 'png'];
-                if (in_array($ext, $allowed) && $photo['size'] <= MAX_UPLOAD_SIZE_BYTES) {
-                    $fname = 'emp_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-                    $dest = UPLOADS_PATH . '/employees/' . $fname;
-                    if (move_uploaded_file($photo['tmp_name'], $dest)) {
-                        $_SESSION[$wizardKey]['photo_path'] = 'uploads/employees/' . $fname;
+            $stepData = $_POST;
+
+            // ── Module 1 — step 1 extras ─────────────────────────────
+            if ($step === 1) {
+                // Repeatable sections: an absent key means "all rows removed"
+                // — post an explicit empty array so stale session rows are cleared.
+                foreach (Module1::repeatableKeys() as $rkey) {
+                    if (!isset($stepData[$rkey])) {
+                        $stepData[$rkey] = [];
+                    }
+                }
+
+                // Equivalency / COC document uploads (one per qualification row).
+                if (isset($_FILES['equivalency_doc']) && is_array($_FILES['equivalency_doc']['name'] ?? null)) {
+                    $eduKeys = (isset($stepData['education']) && is_array($stepData['education']))
+                        ? array_keys($stepData['education'])
+                        : [];
+                    foreach ($_FILES['equivalency_doc']['name'] as $j => $origName) {
+                        $fErr = (int)($_FILES['equivalency_doc']['error'][$j] ?? UPLOAD_ERR_NO_FILE);
+                        if ($origName === '' || $fErr === UPLOAD_ERR_NO_FILE) {
+                            continue;
+                        }
+                        if ($fErr !== UPLOAD_ERR_OK) {
+                            $error = 'Equivalency/COC document upload failed.';
+                            break;
+                        }
+                        $ext = strtolower(pathinfo((string)$origName, PATHINFO_EXTENSION));
+                        if (!in_array($ext, ['pdf', 'jpg', 'jpeg', 'png'], true)) {
+                            $error = 'Equivalency/COC document must be a PDF, JPG or PNG file.';
+                            break;
+                        }
+                        if ((int)$_FILES['equivalency_doc']['size'][$j] > MAX_UPLOAD_SIZE_BYTES) {
+                            $error = 'Equivalency/COC document must not exceed ' . (MAX_UPLOAD_SIZE_BYTES / 1024 / 1024) . ' MB.';
+                            break;
+                        }
+                        if (!isset($stepData['education']) || !is_array($stepData['education'])) {
+                            $stepData['education'] = [];
+                        }
+                        $eduKey = $eduKeys[$j] ?? $j;
+                        if (!isset($stepData['education'][$eduKey]) || !is_array($stepData['education'][$eduKey])) {
+                            $stepData['education'][$eduKey] = [];
+                        }
+                        $dir = UPLOADS_PATH . '/employees/';
+                        if (!is_dir($dir)) {
+                            @mkdir($dir, 0775, true);
+                        }
+                        $fname = 'equi_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                        if (move_uploaded_file($_FILES['equivalency_doc']['tmp_name'][$j], $dir . $fname)) {
+                            $stepData['education'][$eduKey]['equivalency_document_path'] = 'uploads/employees/' . $fname;
+                        }
+                    }
+                }
+
+                // Employee photograph is required (spec 1.1) — existing or new upload.
+                if (!$error) {
+                    $hasExistingPhoto = !empty($_SESSION[$wizardKey]['photo_path']);
+                    $newPhoto = !empty($_FILES['photo']['tmp_name']);
+                    if (!$hasExistingPhoto && !$newPhoto) {
+                        $error = 'Employee Photograph is required.';
+                    } elseif ($newPhoto) {
+                        $pext = strtolower(pathinfo((string)$_FILES['photo']['name'], PATHINFO_EXTENSION));
+                        if (!in_array($pext, ['jpg', 'jpeg', 'png'], true)) {
+                            $error = 'Employee Photograph must be a JPG or PNG image.';
+                        } elseif ((int)$_FILES['photo']['size'] > MAX_UPLOAD_SIZE_BYTES) {
+                            $error = 'Employee Photograph must not exceed ' . (MAX_UPLOAD_SIZE_BYTES / 1024 / 1024) . ' MB.';
+                        }
+                    }
+                }
+
+                // Full Module 1 validation (1.1–1.5: formats, age ≥ 18,
+                // spouse when married, passport/permit for foreign nationals,
+                // repeatable rows, conditional equivalency rules …).
+                if (!$error) {
+                    foreach (Module1::repeatableKeys() as $rkey) {
+                        if (isset($stepData[$rkey]) && is_array($stepData[$rkey])) {
+                            $stepData[$rkey] = Module1::cleanRows($stepData[$rkey], $rkey);
+                        }
+                    }
+                    $m1Errors = Module1::validateStep1($stepData);
+                    if ($m1Errors) {
+                        $error = Module1::formatErrors($m1Errors);
+                    }
+                }
+
+                // National ID (Fayda/Kebele) — dedup across employees.
+                if (!$error) {
+                    $nid = trim((string)($stepData['national_id'] ?? ''));
+                    $conflict = Module1::nationalIdDuplicate($nid);
+                    if ($conflict !== null) {
+                        $error = 'National ID is already used by employee ' . Helper::e($conflict) . '. Please use a different ID.';
                     }
                 }
             }
-            // Go to whichever step the user clicked (Next or Back)
-            $targetStep = $clickedStep ?? ($step + 1);
-            header('Location: ' . BASE_URL . '/modules/employee/create.php?step=' . $targetStep);
-            exit;
+
+            if (!$error) {
+                foreach ($stepData as $key => $val) {
+                    if ($key === 'step' || $key === 'clicked_step' || $key === 'photo_existing') continue;
+                    $_SESSION[$wizardKey][$key] = $val;
+                }
+                // Handle file upload for photo on step 1
+                if ($step === 1 && !empty($_FILES['photo']['tmp_name'])) {
+                    $photo = $_FILES['photo'];
+                    $ext = strtolower(pathinfo($photo['name'], PATHINFO_EXTENSION));
+                    $allowed = ['jpg', 'jpeg', 'png'];
+                    if (in_array($ext, $allowed) && $photo['size'] <= MAX_UPLOAD_SIZE_BYTES) {
+                        $fname = 'emp_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                        $dest = UPLOADS_PATH . '/employees/' . $fname;
+                        if (!is_dir(UPLOADS_PATH . '/employees/')) {
+                            @mkdir(UPLOADS_PATH . '/employees/', 0775, true);
+                        }
+                        if (move_uploaded_file($photo['tmp_name'], $dest)) {
+                            $_SESSION[$wizardKey]['photo_path'] = 'uploads/employees/' . $fname;
+                        }
+                    }
+                }
+                // Go to whichever step the user clicked (Next or Back)
+                $targetStep = $clickedStep ?? ($step + 1);
+                header('Location: ' . BASE_URL . '/modules/employee/create.php?step=' . $targetStep);
+                exit;
+            }
         }
     }
 
+    // Only step 10 runs the final save. Steps 1–9 either redirect above
+    // (success) or render below with their own $error — they must not fall
+    // through into the final-save logic.
+    if ($step === 10) {
+
     // Step 10: final save — merge last-step POST data first
     foreach ($_POST as $key => $val) {
-        if ($key === 'step' || $key === 'clicked_step') continue;
+        if ($key === 'step' || $key === 'clicked_step' || $key === 'photo_existing') continue;
         $_SESSION[$wizardKey][$key] = $val;
     }
 
@@ -95,8 +202,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // ── PRE-SAVE CHECKS ──────────────────────────────────────────────
     $missingFields = [];
-    if (empty($data['first_name']))  $missingFields[] = 'First Name (Step 1)';
-    if (empty($data['last_name']))   $missingFields[] = 'Last Name (Step 1)';
+    if (empty($data['photo_path']))   $missingFields[] = 'Employee Photograph (Step 1)';
     if (empty($data['department_id'])) $missingFields[] = 'Department (Step 2)';
     if (empty($data['job_title_id']))  $missingFields[] = 'Job Title (Step 2)';
     if (empty($data['hire_date']))     $missingFields[] = 'Hire Date (Step 2)';
@@ -113,6 +219,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Module 1 validation — identity, contact, family, emergency, education (1.1–1.5).
+    if (!$error) {
+        $m1Errors = Module1::validateStep1($data);
+        if ($m1Errors) {
+            $error = Module1::formatErrors($m1Errors);
+        }
+    }
+
+    // National ID (Fayda/Kebele) — dedup across employees.
+    if (!$error) {
+        $nid = trim((string)($data['national_id'] ?? ''));
+        $conflict = Module1::nationalIdDuplicate($nid);
+        if ($conflict !== null) {
+            $error = 'National ID is already used by employee ' . $conflict . '. Please use a different ID.';
+        }
+    }
+
     if (!$error) {
         try {
             Database::beginTransaction();
@@ -126,30 +249,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $suffix++;
             }
 
-            // 2. Insert employees
+            // 2. Insert employees (existing columns + Module 1 additions)
+            $s = static function ($v) {
+                return ($v === null || !is_string($v) || trim($v) === '') ? null : trim($v);
+            };
             Database::query(
                 "INSERT INTO employees
-                 (employee_id, first_name, last_name, middle_name, email, phone,
-                  date_of_birth, gender, nationality, marital_status, address,
-                  emergency_contact_name, emergency_contact_phone, photo_path,
-                  department_id, job_title_id, job_grade_id, work_location_id,
+                 (employee_id, first_name, last_name, middle_name, father_name, grandfather_name,
+                  amharic_full_name, title, email, work_email, phone,
+                  date_of_birth, place_of_birth, gender, nationality, national_id,
+                  passport_number, passport_expiry_date, work_permit_number, work_permit_expiry_date,
+                  marital_status, address, residential_region, zone_subcity, woreda, house_number,
+                  emergency_contact_name, emergency_contact_relationship, emergency_contact_phone,
+                  emergency_contact_alternate_phone, emergency_contact_address,
+                  spouse_full_name, spouse_date_of_birth, highest_qualification_level,
+                  photo_path, department_id, job_title_id, job_grade_id, work_location_id,
                   hire_date, contract_type, contract_end_date, probation_end_date,
                   line_manager_id, employment_status, profile_completion_pct)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 [
                     $employeeId,
                     $data['first_name'],
                     $data['last_name'],
-                    $data['middle_name'] ?? null,
+                    $s($data['middle_name'] ?? null),
+                    $s($data['father_name'] ?? null),
+                    $s($data['grandfather_name'] ?? null),
+                    $s($data['amharic_full_name'] ?? null),
+                    $s($data['title'] ?? null),
                     !empty($data['email']) ? $data['email'] : null,
-                    $data['phone'] ?? null,
-                    $data['date_of_birth'] ?: null,
-                    $data['gender'] ?: null,
-                    $data['nationality'] ?? null,
-                    $data['marital_status'] ?: null,
-                    $data['address'] ?? null,
-                    $data['emergency_contact_name'] ?? null,
-                    $data['emergency_contact_phone'] ?? null,
+                    $s($data['work_email'] ?? null),
+                    $s($data['phone'] ?? null),
+                    !empty($data['date_of_birth']) ? $data['date_of_birth'] : null,
+                    $s($data['place_of_birth'] ?? null),
+                    !empty($data['gender']) ? $data['gender'] : null,
+                    $s($data['nationality'] ?? null),
+                    $s($data['national_id'] ?? null), // '' → NULL (unique index allows multiple NULLs)
+                    $s($data['passport_number'] ?? null),
+                    !empty($data['passport_expiry_date']) ? $data['passport_expiry_date'] : null,
+                    $s($data['work_permit_number'] ?? null),
+                    !empty($data['work_permit_expiry_date']) ? $data['work_permit_expiry_date'] : null,
+                    !empty($data['marital_status']) ? $data['marital_status'] : null,
+                    $s($data['address'] ?? null),
+                    $s($data['residential_region'] ?? null),
+                    $s($data['zone_subcity'] ?? null),
+                    $s($data['woreda'] ?? null),
+                    $s($data['house_number'] ?? null),
+                    $s($data['emergency_contact_name'] ?? null),
+                    $s($data['emergency_contact_relationship'] ?? null),
+                    $s($data['emergency_contact_phone'] ?? null),
+                    $s($data['emergency_contact_alternate_phone'] ?? null),
+                    $s($data['emergency_contact_address'] ?? null),
+                    ($data['marital_status'] ?? '') === 'married' ? $s($data['spouse_full_name'] ?? null) : null,
+                    ($data['marital_status'] ?? '') === 'married' && !empty($data['spouse_date_of_birth']) ? $data['spouse_date_of_birth'] : null,
+                    $s($data['highest_qualification_level'] ?? null),
                     $data['photo_path'] ?? null,
                     $data['department_id'] ?: null,
                     $data['job_title_id'] ?: null,
@@ -164,6 +316,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     100.00
                 ]
             );
+
+            // 2b. Module 1 — repeatable sections (dependents, education,
+            // languages, additional emergency contacts, training records)
+            Module1::saveDependents($employeeId, is_array($data['dependents'] ?? null) ? $data['dependents'] : []);
+            Module1::saveEducation($employeeId, is_array($data['education'] ?? null) ? $data['education'] : []);
+            Module1::saveLanguages($employeeId, is_array($data['languages'] ?? null) ? $data['languages'] : []);
+            Module1::saveEmergencyContacts($employeeId, is_array($data['emergency_contacts'] ?? null) ? $data['emergency_contacts'] : []);
+            Module1::saveTrainings($employeeId, is_array($data['trainings'] ?? null) ? $data['trainings'] : []);
 
             // 3. Insert employee_payroll
             Database::query(
@@ -377,6 +537,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    } // end if ($step === 10)
 }
 
 // ── PRE-POPULATE FROM SESSION ────────────────────────────────────────
@@ -392,7 +553,7 @@ $leavePolicyGroups = Database::fetchAll("SELECT id, group_name FROM leave_policy
 $roles = Database::fetchAll("SELECT id, role_name FROM roles WHERE is_active = 1 ORDER BY role_name");
 
 $tabs = [
-    1  => ['label' => 'Personal',       'file' => 'personal.php',        'desc' => 'Identity and contact details'],
+    1  => ['label' => 'Personal',       'file' => 'personal.php',        'desc' => 'Module 1 — personal information'],
     2  => ['label' => 'Employment',     'file' => 'employment.php',      'desc' => 'Role, department, and contract'],
     3  => ['label' => 'Clinical',       'file' => 'clinical.php',        'desc' => 'Licenses and certifications'],
     4  => ['label' => 'Payroll',        'file' => 'payroll_info.php',    'desc' => 'Salary and bank details'],
@@ -490,10 +651,10 @@ ob_start();
 <script>
 function validateWizardNext() {
     const step = <?php echo $step; ?>;
-    const requiredMap = {
-        1: ['first_name', 'last_name'],
-        2: ['department_id', 'job_title_id', 'hire_date']
-    };
+    const requiredMap = <?php echo json_encode([
+        1 => array_keys($stepRequired[1] ?? []),
+        2 => array_keys($stepRequired[2] ?? []),
+    ]); ?>;
 
     const fields = requiredMap[step] || [];
     const missing = [];
@@ -517,6 +678,20 @@ function validateWizardNext() {
     if (missing.length > 0) {
         alert('Please fill in the required field' + (missing.length > 1 ? 's' : '') + ': ' + missing.join(', '));
         return false;
+    }
+
+    // Module 1 — step 1 extras (photo, conditionals, repeatable rows, formats)
+    if (step === 1) {
+        const photoExisting = document.getElementById('photo_existing');
+        const photoInput = document.querySelector('input[name="photo"]');
+        const hasPhoto = (photoExisting && photoExisting.value === '1') || (photoInput && photoInput.files.length > 0);
+        if (!hasPhoto) {
+            alert('Employee Photograph is required.');
+            return false;
+        }
+        if (typeof validateModule1Step1 === 'function' && !validateModule1Step1()) {
+            return false;
+        }
     }
     return true;
 }
