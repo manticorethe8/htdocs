@@ -289,8 +289,16 @@ ob_start();
           <label class="form-label">First Name <span class="required">*</span></label>
           <input type="text" name="first_name" class="form-control" maxlength="50" value="<?php echo Helper::e($emp['first_name']); ?>" required>
         </div>
+        <div class="form-group">
+          <label class="form-label">Last Name <span class="required">*</span></label>
+          <input type="text" name="last_name" class="form-control" maxlength="50" value="<?php echo Helper::e($emp['last_name']); ?>" required>
+        </div>
       </div>
       <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Middle Name</label>
+          <input type="text" name="middle_name" class="form-control" maxlength="50" value="<?php echo Helper::e($emp['middle_name'] ?? ''); ?>">
+        </div>
         <div class="form-group">
           <label class="form-label">Father's Name <span class="required">*</span></label>
           <input type="text" name="father_name" class="form-control" maxlength="50" value="<?php echo Helper::e($emp['father_name'] ?? ''); ?>" required>
@@ -302,36 +310,15 @@ ob_start();
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label">Last Name <span class="required">*</span></label>
-          <input type="text" name="last_name" class="form-control" maxlength="50" value="<?php echo Helper::e($emp['last_name']); ?>" required>
+          <label class="form-label">Full Name in Amharic (Local Script)</label>
+          <input type="text" name="amharic_full_name" class="form-control" lang="am" maxlength="100" value="<?php echo Helper::e($emp['amharic_full_name'] ?? ''); ?>">
         </div>
-        <div class="form-group">
-          <label class="form-label">Middle Name</label>
-          <input type="text" name="middle_name" class="form-control" maxlength="50" value="<?php echo Helper::e($emp['middle_name'] ?? ''); ?>">
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Full Name in Amharic (Local Script)</label>
-        <input type="text" name="amharic_full_name" class="form-control" lang="am" maxlength="100" value="<?php echo Helper::e($emp['amharic_full_name'] ?? ''); ?>">
-      </div>
-      <div class="form-row">
         <div class="form-group">
           <label class="form-label">Gender <span class="required">*</span></label>
           <select name="gender" class="form-select" required>
             <option value="">Select...</option>
             <?php echo Module1::optionsHtml(Module1::genders(), (string)($emp['gender'] ?? ''), ''); ?>
           </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Date of Birth <span class="required">*</span></label>
-          <input type="date" name="date_of_birth" class="form-control" value="<?php echo Helper::e($emp['date_of_birth'] ?? ''); ?>" required>
-          <div class="form-hint">Employee must be at least 18 years old.</div>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label">Place of Birth (City/Town)</label>
-          <input type="text" name="place_of_birth" class="form-control" maxlength="100" value="<?php echo Helper::e($emp['place_of_birth'] ?? ''); ?>">
         </div>
         <div class="form-group">
           <label class="form-label">Marital Status <span class="required">*</span></label>
@@ -343,16 +330,39 @@ ob_start();
       </div>
       <div class="form-row">
         <div class="form-group">
+          <label class="form-label">Date of Birth <span class="required">*</span></label>
+          <input type="date" name="date_of_birth" class="form-control" value="<?php echo Helper::e($emp['date_of_birth'] ?? ''); ?>" required>
+          <div class="form-hint">Employee must be at least 18 years old.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Place of Birth (City/Town)</label>
+          <input type="text" name="place_of_birth" class="form-control" maxlength="100" value="<?php echo Helper::e($emp['place_of_birth'] ?? ''); ?>">
+        </div>
+        <div class="form-group">
           <label class="form-label">Nationality <span class="required">*</span></label>
           <select name="nationality" id="nationality" class="form-select" required>
             <option value="">Select...</option>
             <?php echo Module1::optionsHtml(Module1::groupAlphabetical(Module1::nationalities()), (string)($emp['nationality'] ?? ''), ''); ?>
           </select>
         </div>
+      </div>
+      <div class="form-row">
         <div class="form-group">
           <label class="form-label">National ID — Fayda / Kebele ID <span class="required">*</span></label>
           <input type="text" name="national_id" class="form-control" maxlength="50" pattern="[0-9]{6,16}" value="<?php echo Helper::e($emp['national_id'] ?? ''); ?>" required>
           <div class="form-hint">Digits only — Fayda ID is 16 digits. Must be unique per employee.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Employee Photograph <span class="required">*</span></label>
+          <div class="form-file">
+            <input type="file" name="photo" class="form-file-input" accept="image/jpeg,image/png">
+            <div class="form-file-label"><?php echo !empty($emp['photo_path']) ? '✓ Photo on file — choose a file to replace' : '📁 Upload photo (JPG/PNG)'; ?></div>
+          </div>
+          <?php if (!empty($emp['photo_path'])): ?>
+            <img id="m1-photo-preview" class="m1-photo-img" src="<?php echo Helper::e(BASE_URL . '/' . $emp['photo_path']); ?>" alt="Employee photo">
+          <?php else: ?>
+            <img id="m1-photo-preview" class="m1-photo-img" style="display:none;" alt="Employee photo">
+          <?php endif; ?>
         </div>
       </div>
 
@@ -381,20 +391,6 @@ ob_start();
           </div>
         </div>
       </div>
-
-      <div class="form-group">
-        <label class="form-label">Employee Photograph <span class="required">*</span></label>
-        <div class="form-file">
-          <input type="file" name="photo" class="form-file-input" accept="image/jpeg,image/png">
-          <div class="form-file-label"><?php echo !empty($emp['photo_path']) ? '✓ Photo on file — choose a file to replace' : '📁 Upload photo (JPG/PNG)'; ?></div>
-        </div>
-        <?php if (!empty($emp['photo_path'])): ?>
-          <img id="m1-photo-preview" class="m1-photo-img" src="<?php echo Helper::e(BASE_URL . '/' . $emp['photo_path']); ?>" alt="Employee photo">
-        <?php else: ?>
-          <img id="m1-photo-preview" class="m1-photo-img" style="display:none;" alt="Employee photo">
-        <?php endif; ?>
-      </div>
-
       <div class="m1-section-title" style="margin-top:var(--gap-card);">Contact &amp; Address</div>
       <div class="form-row">
         <div class="form-group">
@@ -406,19 +402,17 @@ ob_start();
           <label class="form-label">Personal Email Address <span class="required">*</span></label>
           <input type="email" name="email" class="form-control" maxlength="100" value="<?php echo Helper::e($emp['email']); ?>" required>
         </div>
-      </div>
-      <div class="form-row">
         <div class="form-group">
           <label class="form-label">Work Email Address</label>
           <input type="email" name="work_email" class="form-control" maxlength="100" value="<?php echo Helper::e($emp['work_email'] ?? ''); ?>">
           <div class="form-hint">Required for office-based employees.</div>
         </div>
+      </div>
+      <div class="form-row">
         <div class="form-group">
           <label class="form-label">House Number <span class="required">*</span></label>
           <input type="text" name="house_number" class="form-control" maxlength="30" value="<?php echo Helper::e($emp['house_number'] ?? ''); ?>" required>
         </div>
-      </div>
-      <div class="form-row">
         <div class="form-group">
           <label class="form-label">Residential Region <span class="required">*</span></label>
           <select name="residential_region" id="residential_region" class="form-select" required>
@@ -439,11 +433,11 @@ ob_start();
           <input type="text" name="woreda" id="woreda" class="form-control" maxlength="100" value="<?php echo Helper::e($emp['woreda'] ?? ''); ?>" required>
           <div class="form-hint">Depends on the selected zone.</div>
         </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Permanent Address</label>
-        <textarea name="address" class="form-control" rows="2" maxlength="1000"><?php echo Helper::e($emp['address'] ?? ''); ?></textarea>
-        <div class="form-hint">Optional — permanent/home address, separate from the residential address above.</div>
+        <div class="form-group">
+          <label class="form-label">Permanent Address</label>
+          <textarea name="address" class="form-control" rows="2" maxlength="1000"><?php echo Helper::e($emp['address'] ?? ''); ?></textarea>
+          <div class="form-hint">Optional — permanent/home address, separate from the residential address above.</div>
+        </div>
       </div>
 
     </div>
@@ -596,20 +590,20 @@ ob_start();
             <?php echo Module1::optionsHtml(Module1::emergencyRelationships(), (string)($emp['emergency_contact_relationship'] ?? ''), 'Select...'); ?>
           </select>
         </div>
-      </div>
-      <div class="form-row">
         <div class="form-group">
           <label class="form-label">Primary Phone Number <span class="required">*</span></label>
           <input type="tel" name="emergency_contact_phone" class="form-control" maxlength="20" value="<?php echo Helper::e($emp['emergency_contact_phone'] ?? ''); ?>" required>
         </div>
+      </div>
+      <div class="form-row">
         <div class="form-group">
           <label class="form-label">Alternate Phone Number</label>
           <input type="tel" name="emergency_contact_alternate_phone" class="form-control" maxlength="20" value="<?php echo Helper::e($emp['emergency_contact_alternate_phone'] ?? ''); ?>">
         </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Contact Address</label>
-        <textarea name="emergency_contact_address" class="form-control" rows="2" maxlength="1000"><?php echo Helper::e($emp['emergency_contact_address'] ?? ''); ?></textarea>
+        <div class="form-group">
+          <label class="form-label">Contact Address</label>
+          <textarea name="emergency_contact_address" class="form-control" rows="2" maxlength="1000"><?php echo Helper::e($emp['emergency_contact_address'] ?? ''); ?></textarea>
+        </div>
       </div>
 
       <label class="form-label" style="margin-top:var(--gap-card);display:block;">Additional Emergency Contacts</label>
@@ -632,25 +626,25 @@ ob_start();
                     <?php echo Module1::optionsHtml(Module1::emergencyRelationships(), (string)($emg['relationship'] ?? ''), 'Select...'); ?>
                   </select>
                 </div>
-              </div>
-              <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">Primary Phone Number <span class="required">*</span></label>
                   <input type="tel" name="emergency_contacts[<?php echo $i; ?>][phone_number]" class="form-control" maxlength="20" value="<?php echo Helper::e($emg['phone_number']); ?>">
                 </div>
+              </div>
+              <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">Alternate Phone Number</label>
                   <input type="tel" name="emergency_contacts[<?php echo $i; ?>][alternate_phone]" class="form-control" maxlength="20" value="<?php echo Helper::e($emg['alternate_phone'] ?? ''); ?>">
                 </div>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Contact Address</label>
-                <textarea name="emergency_contacts[<?php echo $i; ?>][contact_address]" class="form-control" rows="2" maxlength="1000"><?php echo Helper::e($emg['contact_address'] ?? ''); ?></textarea>
+                <div class="form-group">
+                  <label class="form-label">Contact Address</label>
+                  <textarea name="emergency_contacts[<?php echo $i; ?>][contact_address]" class="form-control" rows="2" maxlength="1000"><?php echo Helper::e($emg['contact_address'] ?? ''); ?></textarea>
+                </div>
               </div>
             </div>
           <?php $i++; endforeach; ?>
         </div>
-        <div class="m1-empty-note form-hint" style="display:<?php echo count($emgs) ? 'none' : 'block'; ?>;">No additional emergency contacts.</div>
+        <div class="m1-empty-note form-hint" style="display:<?php echo count($emgs) ? 'none' : 'block'; ?>">No additional emergency contacts.</div>
         <button type="button" class="btn btn-sm btn-outline-primary m1-add-btn" data-m1-add="m1-emergency-extra" data-m1-tpl="tpl-emergency">+ Add Emergency Contact</button>
       </div>
 
@@ -671,20 +665,20 @@ ob_start();
                 <?php echo Module1::optionsHtml(Module1::emergencyRelationships(), null, 'Select...'); ?>
               </select>
             </div>
-          </div>
-          <div class="form-row">
             <div class="form-group">
               <label class="form-label">Primary Phone Number <span class="required">*</span></label>
               <input type="tel" name="emergency_contacts[__IDX__][phone_number]" class="form-control" maxlength="20" value="">
             </div>
+          </div>
+          <div class="form-row">
             <div class="form-group">
               <label class="form-label">Alternate Phone Number</label>
               <input type="tel" name="emergency_contacts[__IDX__][alternate_phone]" class="form-control" maxlength="20" value="">
             </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Contact Address</label>
-            <textarea name="emergency_contacts[__IDX__][contact_address]" class="form-control" rows="2" maxlength="1000"></textarea>
+            <div class="form-group">
+              <label class="form-label">Contact Address</label>
+              <textarea name="emergency_contacts[__IDX__][contact_address]" class="form-control" rows="2" maxlength="1000"></textarea>
+            </div>
           </div>
         </div>
       </template>
@@ -731,18 +725,16 @@ ob_start();
                   <label class="form-label">Institution Name <span class="required">*</span></label>
                   <input type="text" name="education[<?php echo $i; ?>][institution_name]" class="form-control" maxlength="150" value="<?php echo Helper::e($edu['institution_name']); ?>">
                 </div>
-              </div>
-              <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">Field of Study <span class="required">*</span></label>
                   <input type="text" name="education[<?php echo $i; ?>][field_of_study]" class="form-control" maxlength="150" value="<?php echo Helper::e($edu['field_of_study']); ?>">
                 </div>
+              </div>
+              <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">Year of Graduation <span class="required">*</span></label>
                   <input type="number" name="education[<?php echo $i; ?>][year_of_graduation]" class="form-control" min="1900" max="<?php echo $yearNow; ?>" value="<?php echo Helper::e((string)$edu['year_of_graduation']); ?>">
                 </div>
-              </div>
-              <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">Country of Study <span class="required">*</span></label>
                   <select name="education[<?php echo $i; ?>][country_of_study]" class="form-select" data-m1-country>
@@ -798,18 +790,16 @@ ob_start();
               <label class="form-label">Institution Name <span class="required">*</span></label>
               <input type="text" name="education[__IDX__][institution_name]" class="form-control" maxlength="150" value="">
             </div>
-          </div>
-          <div class="form-row">
             <div class="form-group">
               <label class="form-label">Field of Study <span class="required">*</span></label>
               <input type="text" name="education[__IDX__][field_of_study]" class="form-control" maxlength="150" value="">
             </div>
+          </div>
+          <div class="form-row">
             <div class="form-group">
               <label class="form-label">Year of Graduation <span class="required">*</span></label>
               <input type="number" name="education[__IDX__][year_of_graduation]" class="form-control" min="1900" max="<?php echo $yearNow; ?>" value="">
             </div>
-          </div>
-          <div class="form-row">
             <div class="form-group">
               <label class="form-label">Country of Study <span class="required">*</span></label>
               <select name="education[__IDX__][country_of_study]" class="form-select" data-m1-country>
