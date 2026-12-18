@@ -123,3 +123,10 @@ CREATE TABLE IF NOT EXISTS `employee_emergency_contacts` (
   KEY `idx_empemc_employee` (`employee_id`),
   CONSTRAINT `employee_emergency_contacts_ibfk_1` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`employee_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ────────────────────────────────────────────────────────────────────
+-- Gender: Module 1 offers Male / Female only — park any legacy 'other'
+-- rows on NULL, then drop the 'other' value from the enum. Idempotent.
+-- ────────────────────────────────────────────────────────────────────
+UPDATE `employees` SET `gender` = NULL WHERE `gender` = 'other';
+ALTER TABLE `employees` MODIFY `gender` enum('male','female') DEFAULT NULL;
