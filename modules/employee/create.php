@@ -553,7 +553,7 @@ $leavePolicyGroups = Database::fetchAll("SELECT id, group_name FROM leave_policy
 $roles = Database::fetchAll("SELECT id, role_name FROM roles WHERE is_active = 1 ORDER BY role_name");
 
 $tabs = [
-    1  => ['label' => 'Personal',       'file' => 'personal.php',        'desc' => 'Module 1 — personal information'],
+    1  => ['label' => 'Personal',       'file' => 'personal.php',        'desc' => 'Identity, contact, and personal details'],
     2  => ['label' => 'Employment',     'file' => 'employment.php',      'desc' => 'Role, department, and contract'],
     3  => ['label' => 'Clinical',       'file' => 'clinical.php',        'desc' => 'Licenses and certifications'],
     4  => ['label' => 'Payroll',        'file' => 'payroll_info.php',    'desc' => 'Salary and bank details'],

@@ -272,12 +272,12 @@ ob_start();
 
 <!-- ═══════════ MODULE 1 · PERSONAL (1.1 + 1.2) ═══════════ -->
 <div class="card">
-  <div class="card-header"><h3 class="card-header-title">Personal Information <span style="font-weight:400;font-size:0.8rem;color:var(--text-muted);">Module 1 · Identity &amp; Contact</span></h3></div>
+  <div class="card-header"><h3 class="card-header-title">Personal Information <span style="font-weight:400;font-size:0.8rem;color:var(--text-muted);">Identity &amp; Contact</span></h3></div>
   <form method="POST" enctype="multipart/form-data">
     <input type="hidden" name="section" value="personal">
     <div class="card-body">
 
-      <div class="m1-section-title">1.1 Identity</div>
+      <div class="m1-section-title">Identity</div>
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Title</label>
@@ -395,7 +395,7 @@ ob_start();
         <?php endif; ?>
       </div>
 
-      <div class="m1-section-title" style="margin-top:var(--gap-card);">1.2 Contact &amp; Address</div>
+      <div class="m1-section-title" style="margin-top:var(--gap-card);">Contact &amp; Address</div>
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Mobile Phone Number <span class="required">*</span></label>
@@ -457,7 +457,7 @@ ob_start();
 <?php if ($canViewFamily): ?>
 <!-- ═══════════ MODULE 1 · FAMILY (1.3) — HR ONLY ═══════════ -->
 <div class="card" style="margin-top:var(--gap-section);">
-  <div class="card-header"><h3 class="card-header-title">Family &amp; Authorized Dependents <span style="font-weight:400;font-size:0.8rem;color:var(--text-muted);">Module 1 · restricted to HR personnel</span></h3></div>
+  <div class="card-header"><h3 class="card-header-title">Family &amp; Dependents <span style="font-weight:400;font-size:0.8rem;color:var(--text-muted);">restricted to HR personnel</span></h3></div>
   <form method="POST">
     <input type="hidden" name="section" value="family">
     <div class="card-body">
@@ -581,7 +581,7 @@ ob_start();
 
 <!-- ═══════════ MODULE 1 · EMERGENCY CONTACT (1.4) ═══════════ -->
 <div class="card" style="margin-top:var(--gap-section);">
-  <div class="card-header"><h3 class="card-header-title">Emergency Contact <span style="font-weight:400;font-size:0.8rem;color:var(--text-muted);">Module 1 · 1.4</span></h3></div>
+  <div class="card-header"><h3 class="card-header-title">Emergency Contact</h3></div>
   <form method="POST">
     <input type="hidden" name="section" value="emergency">
     <div class="card-body">
@@ -698,7 +698,7 @@ ob_start();
 
 <!-- ═══════════ MODULE 1 · EDUCATION & QUALIFICATIONS (1.5) ═══════════ -->
 <div class="card" style="margin-top:var(--gap-section);">
-  <div class="card-header"><h3 class="card-header-title">Education &amp; Qualifications <span style="font-weight:400;font-size:0.8rem;color:var(--text-muted);">Module 1 · 1.5</span></h3></div>
+  <div class="card-header"><h3 class="card-header-title">Education &amp; Qualifications</h3></div>
   <form method="POST" enctype="multipart/form-data">
     <input type="hidden" name="section" value="education">
     <div class="card-body">
