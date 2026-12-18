@@ -110,7 +110,7 @@ $yearNow       = (int)date('Y');
       <label class="form-label" for="nationality">Nationality <span class="required">*</span></label>
       <select name="nationality" id="nationality" class="form-select" required>
         <option value="">Select...</option>
-        <?php echo Module1::optionsHtml(Module1::nationalities(), (string)($w['nationality'] ?? ''), ''); ?>
+        <?php echo Module1::optionsHtml(Module1::groupAlphabetical(Module1::nationalities()), (string)($w['nationality'] ?? ''), ''); ?>
       </select>
     </div>
     <div class="form-group">
