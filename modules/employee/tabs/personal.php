@@ -30,11 +30,11 @@ $yearNow       = (int)date('Y');
 <input type="hidden" name="photo_existing" id="photo_existing" value="<?php echo $photoExisting ? '1' : '0'; ?>">
 
 <h4>Personal Information</h4>
-<p class="form-hint">Module 1 — fields marked <span class="required">*</span> are required. Sections 1.3–1.5 support multiple records (add / remove rows as needed).</p>
+<p class="form-hint">Fields marked <span class="required">*</span> are required. Family, emergency contacts, education, languages and training accept multiple entries using the add buttons.</p>
 
 <!-- ═══════════ 1.1 IDENTITY ═══════════ -->
 <div class="m1-section">
-  <div class="m1-section-title">1.1 Identity</div>
+  <div class="m1-section-title">Identity</div>
 
   <div class="form-row">
     <div class="form-group">
@@ -162,7 +162,7 @@ $yearNow       = (int)date('Y');
 
 <!-- ═══════════ 1.2 CONTACT & ADDRESS ═══════════ -->
 <div class="m1-section">
-  <div class="m1-section-title">1.2 Contact &amp; Address</div>
+  <div class="m1-section-title">Contact &amp; Address</div>
 
   <div class="form-row">
     <div class="form-group">
@@ -219,7 +219,7 @@ $yearNow       = (int)date('Y');
 
 <!-- ═══════════ 1.3 FAMILY & AUTHORIZED DEPENDENTS ═══════════ -->
 <div class="m1-section">
-  <div class="m1-section-title">1.3 Family &amp; Authorized Dependents</div>
+  <div class="m1-section-title">Family &amp; Dependents</div>
   <p class="form-hint">Sensitive family information — access is restricted to authorized HR personnel.</p>
 
   <!-- Spouse (required when marital status = Married) -->
@@ -336,7 +336,7 @@ $yearNow       = (int)date('Y');
 
 <!-- ═══════════ 1.4 EMERGENCY CONTACT ═══════════ -->
 <div class="m1-section">
-  <div class="m1-section-title">1.4 Emergency Contact</div>
+  <div class="m1-section-title">Emergency Contact</div>
 
   <div class="form-row">
     <div class="form-group">
@@ -448,7 +448,7 @@ $yearNow       = (int)date('Y');
 
 <!-- ═══════════ 1.5 EDUCATION & QUALIFICATIONS ═══════════ -->
 <div class="m1-section">
-  <div class="m1-section-title">1.5 Education &amp; Qualifications</div>
+  <div class="m1-section-title">Education &amp; Qualifications</div>
 
   <div class="form-group">
     <label class="form-label" for="highest_qualification_level">Highest Qualification Level <span class="required">*</span></label>

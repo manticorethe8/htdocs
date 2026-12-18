@@ -133,7 +133,7 @@ ob_start();
           ?>
 
           <!-- 1.1 Identity -->
-          <div class="m1-section-title">1.1 Identity</div>
+          <div class="m1-section-title">Identity</div>
           <div class="form-row">
             <?php echo $m1Cell('Title', $m1Val($emp['title'] ?? null)); ?>
             <?php echo $m1Cell('Full Name', Helper::e(trim(($emp['first_name'] ?? '') . ' ' . ($emp['middle_name'] ?? '') . ' ' . ($emp['last_name'] ?? '')))); ?>
@@ -170,7 +170,7 @@ ob_start();
           <?php endif; ?>
 
           <!-- 1.2 Contact & Address -->
-          <div class="m1-section-title" style="margin-top:var(--gap-card);">1.2 Contact &amp; Address</div>
+          <div class="m1-section-title" style="margin-top:var(--gap-card);">Contact &amp; Address</div>
           <div class="form-row">
             <?php echo $m1Cell('Mobile Phone', $m1Val($emp['phone'] ?? null)); ?>
             <?php echo $m1Cell('Personal Email', $m1Val($emp['email'] ?? null)); ?>
@@ -189,7 +189,7 @@ ob_start();
           </div>
 
           <!-- 1.4 Emergency Contact -->
-          <div class="m1-section-title" style="margin-top:var(--gap-card);">1.4 Emergency Contact</div>
+          <div class="m1-section-title" style="margin-top:var(--gap-card);">Emergency Contact</div>
           <div class="form-row">
             <?php echo $m1Cell('Emergency Contact Name', $m1Val($emp['emergency_contact_name'] ?? null)); ?>
             <?php echo $m1Cell('Relationship', $m1Val($emp['emergency_contact_relationship'] ?? null)); ?>
@@ -218,7 +218,7 @@ ob_start();
           <?php endif; ?>
 
           <!-- 1.3 Family & Authorized Dependents (HR only) -->
-          <div class="m1-section-title" style="margin-top:var(--gap-card);">1.3 Family &amp; Authorized Dependents</div>
+          <div class="m1-section-title" style="margin-top:var(--gap-card);">Family &amp; Dependents</div>
           <?php if ($canViewFamily): ?>
             <div class="form-row">
               <?php echo $m1Cell('Spouse Full Name', $m1Val($emp['spouse_full_name'] ?? null)); ?>
@@ -247,7 +247,7 @@ ob_start();
           <?php endif; ?>
 
           <!-- 1.5 Education & Qualifications -->
-          <div class="m1-section-title" style="margin-top:var(--gap-card);">1.5 Education &amp; Qualifications</div>
+          <div class="m1-section-title" style="margin-top:var(--gap-card);">Education &amp; Qualifications</div>
           <div class="form-row">
             <?php echo $m1Cell('Highest Qualification Level', $m1Val($emp['highest_qualification_level'] ?? null)); ?>
             <div class="form-group"></div>
