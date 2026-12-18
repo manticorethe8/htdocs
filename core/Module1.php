@@ -131,6 +131,30 @@ class Module1
         }
         $checked = true;
 
+        // Gender: Module 1 offers Male/Female only — purge the legacy 'other'
+        // value from `employees.gender` (any rows parked on NULL first, then
+        // the enum value dropped). Own marker so it still runs on machines
+        // that already carry the v1 schema marker; failure writes no marker
+        // and retries on the next page load.
+        $genderMarker = sys_get_temp_dir() . '/whris_gender_enum_v2';
+        if (!is_file($genderMarker)) {
+            try {
+                $gcol = Database::fetchOne(
+                    "SELECT COLUMN_TYPE AS ctype FROM information_schema.COLUMNS
+                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'employees' AND COLUMN_NAME = 'gender'"
+                );
+                if (is_array($gcol)) {
+                    Database::query("UPDATE `employees` SET `gender` = NULL WHERE `gender` = 'other'");
+                    if (stripos((string)($gcol['ctype'] ?? ''), 'other') !== false) {
+                        Database::query("ALTER TABLE `employees` MODIFY `gender` enum('male','female') DEFAULT NULL");
+                    }
+                }
+                @file_put_contents($genderMarker, '1');
+            } catch (PDOException $e) {
+                error_log('[MODULE1 SCHEMA] gender enum cleanup: ' . $e->getMessage());
+            }
+        }
+
         $marker = sys_get_temp_dir() . '/whris_module1_schema_v1';
         if (is_file($marker)) {
             return;
@@ -344,9 +368,7 @@ class Module1
     /**
      * Build <option> markup for a select.
      *
-     * @param array $options List (value = label), map (value => label), or
-     *                       grouped map (group label => nested value => label)
-     *                       which renders as <optgroup> sections.
+     * @param array $options List (value = label) or map (value => label).
      * @param string|null $selected Currently selected value.
      * @param string $placeholder Placeholder option label ('' for no placeholder).
      */
@@ -358,22 +380,6 @@ class Module1
         }
         $values = [];
         foreach ($options as $value => $label) {
-            if (is_array($label)) {
-                // Grouped options → <optgroup label="…"> (key is the group name).
-                $html .= '<optgroup label="' . htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8') . '">';
-                foreach ($label as $gValue => $gLabel) {
-                    if (is_int($gValue)) {
-                        $gValue = $gLabel;
-                    }
-                    $values[] = (string)$gValue;
-                    $isSel = ($selected !== null && (string)$selected === (string)$gValue);
-                    $html .= '<option value="' . htmlspecialchars((string)$gValue, ENT_QUOTES, 'UTF-8') . '"'
-                        . ($isSel ? ' selected' : '') . '>'
-                        . htmlspecialchars((string)$gLabel, ENT_QUOTES, 'UTF-8') . '</option>';
-                }
-                $html .= '</optgroup>';
-                continue;
-            }
             if (is_int($value)) {
                 $value = $label;
             }
@@ -391,28 +397,6 @@ class Module1
         return $html;
     }
 
-    /**
-     * Chunk a flat option list into A–Z buckets for <optgroup> display.
-     * Keeps every item and the original order within each letter — the
-     * closed <select> looks identical; only the opened list is sectioned.
-     *
-     * @param string[] $values Flat list of option values (value = label).
-     * @return array Group label => list of values.
-     */
-    public static function groupAlphabetical(array $values): array
-    {
-        $groups = [];
-        foreach ($values as $value) {
-            $name = (string)$value;
-            $letter = strtoupper(substr($name, 0, 1));
-            if ($letter < 'A' || $letter > 'Z') {
-                $letter = '#';
-            }
-            $groups[$letter][$name] = $name;
-        }
-        ksort($groups, SORT_STRING);
-        return $groups;
-    }
 
     /* ══════════════════════════════════════════════════════════
      * VALIDATION
