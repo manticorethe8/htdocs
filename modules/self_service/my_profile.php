@@ -37,7 +37,7 @@ ob_start();
   <div class="card-header"><h3 class="card-header-title">Profile Information</h3></div>
   <div class="card-body">
     <div class="form-row">
-      <div class="form-group"><label class="form-label">Full Name</label><div class="form-control" style="background:var(--bg-light);"><?php echo Helper::e($emp['first_name'] . ' ' . $emp['last_name']); ?></div></div>
+      <div class="form-group"><label class="form-label">Full Name</label><div class="form-control" style="background:var(--bg-light);"><?php echo Helper::e($emp['first_name'] . ' ' . $emp['father_name']); ?></div></div>
       <div class="form-group"><label class="form-label">Employee ID</label><div class="form-control" style="background:var(--bg-light);"><code><?php echo Helper::e($emp['employee_id']); ?></code></div></div>
     </div>
     <div class="form-row">

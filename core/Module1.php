@@ -155,6 +155,29 @@ class Module1
             }
         }
 
+        // Names: Module 1 collects First + Father + Grandfather only — drop the
+        // legacy Western `last_name` / `middle_name` columns from `employees`.
+        // Self-guarded with its own marker (runs even where the v1 marker
+        // exists); failure writes no marker and retries on the next load.
+        $namesMarker = sys_get_temp_dir() . '/whris_drop_names_v1';
+        if (!is_file($namesMarker)) {
+            try {
+                foreach (['last_name', 'middle_name'] as $dropCol) {
+                    $exists = Database::fetchOne(
+                        "SELECT COUNT(*) AS cnt FROM information_schema.COLUMNS
+                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'employees' AND COLUMN_NAME = ?",
+                        [$dropCol]
+                    );
+                    if ((int)($exists['cnt'] ?? 0) > 0) {
+                        Database::query("ALTER TABLE `employees` DROP COLUMN `{$dropCol}`");
+                    }
+                }
+                @file_put_contents($namesMarker, '1');
+            } catch (PDOException $e) {
+                error_log('[MODULE1 SCHEMA] drop legacy name columns: ' . $e->getMessage());
+            }
+        }
+
         $marker = sys_get_temp_dir() . '/whris_module1_schema_v1';
         if (is_file($marker)) {
             return;
@@ -412,7 +435,6 @@ class Module1
     {
         return [
             'first_name' => 'First Name',
-            'last_name' => 'Last Name',
             'father_name' => "Father's Name",
             'grandfather_name' => "Grandfather's Name",
             'gender' => 'Gender',
@@ -470,21 +492,10 @@ class Module1
         return is_string($v) ? trim($v) : '';
     }
 
-    /** Valid phone: international with country code (+…), or 9–12 digit local number. */
+    /** Valid Ethiopian mobile: +2519XXXXXXXX (international) or 09XXXXXXXX (local). */
     public static function isValidPhone(string $phone): bool
     {
-        $p = preg_replace('/[^0-9+]/', '', $phone);
-        if ($p === '') {
-            return false;
-        }
-        $plusCount = substr_count($p, '+');
-        if ($plusCount > 1 || ($plusCount === 1 && strpos($p, '+') !== 0)) {
-            return false; // '+' is only valid once, at the start.
-        }
-        if ($plusCount === 1) {
-            return (bool)preg_match('/^\+\d{8,15}$/', $p);
-        }
-        return (bool)preg_match('/^\d{9,12}$/', $p);
+        return (bool)preg_match('/^(?:\+2519\d{8}|09\d{8})$/', $phone);
     }
 
     /** Valid Y-m-d date string (strict, no overflow). */
@@ -635,7 +646,6 @@ class Module1
 
         foreach ([
             'first_name' => 'First Name',
-            'last_name' => 'Last Name',
             'father_name' => "Father's Name",
             'grandfather_name' => "Grandfather's Name",
             'gender' => 'Gender',

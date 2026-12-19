@@ -11,7 +11,7 @@ require_once __DIR__ . '/../../core/Auth.php';
 Auth::requireAuth();
 
 $providers = Database::fetchAll(
-    "SELECT e.employee_id, e.first_name, e.last_name, e.email, d.department_name,
+    "SELECT e.employee_id, e.first_name, e.father_name, e.email, d.department_name,
             cc.license_type, cc.expiry_date, cc.verification_status
      FROM employees e
      LEFT JOIN departments d ON e.department_id = d.id
@@ -38,7 +38,7 @@ ob_start();
           $expired = $p['expiry_date'] && $p['expiry_date'] < date('Y-m-d');
         ?>
           <tr>
-            <td><?php echo Helper::e($p['first_name'] . ' ' . $p['last_name']); ?></td>
+            <td><?php echo Helper::e($p['first_name'] . ' ' . $p['father_name']); ?></td>
             <td><?php echo Helper::e($p['department_name'] ?? 'N/A'); ?></td>
             <td><?php echo Helper::e($p['license_type'] ?? 'N/A'); ?></td>
             <td><?php echo $p['expiry_date'] ? Helper::formatDate($p['expiry_date']) : 'N/A'; ?></td>

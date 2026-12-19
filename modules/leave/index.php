@@ -18,7 +18,7 @@ $pendingCount = Database::fetchOne("SELECT COUNT(*) as cnt FROM leave_requests W
 $myPending = Database::fetchOne("SELECT COUNT(*) as cnt FROM leave_requests lr JOIN employees e ON lr.employee_id = e.employee_id WHERE e.system_user_id = ? AND lr.status = 'pending'", [$userId])['cnt'] ?? 0;
 
 $recentRequests = Database::fetchAll(
-    "SELECT lr.*, e.first_name, e.last_name, lt.type_name
+    "SELECT lr.*, e.first_name, e.father_name, lt.type_name
      FROM leave_requests lr
      JOIN employees e ON lr.employee_id = e.employee_id
      JOIN leave_types lt ON lr.leave_type_id = lt.id
@@ -66,7 +66,7 @@ ob_start();
       <tbody>
         <?php foreach ($recentRequests as $req): ?>
           <tr>
-            <td><?php echo Helper::e($req['first_name'] . ' ' . $req['last_name']); ?></td>
+            <td><?php echo Helper::e($req['first_name'] . ' ' . $req['father_name']); ?></td>
             <td><?php echo Helper::e($req['type_name']); ?></td>
             <td><?php echo Helper::formatDate($req['start_date']) . ' - ' . Helper::formatDate($req['end_date']); ?></td>
             <td><?php echo $req['days_requested']; ?></td>

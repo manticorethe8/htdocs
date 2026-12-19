@@ -60,17 +60,6 @@ $yearNow       = (int)date('Y');
     </div>
   </div>
 
-  <div class="form-row">
-    <div class="form-group">
-      <label class="form-label" for="last_name">Last Name <span class="required">*</span></label>
-      <input type="text" name="last_name" id="last_name" class="form-control" maxlength="50" value="<?php echo Helper::e($w['last_name'] ?? ''); ?>" data-validate="required|alpha" required>
-    </div>
-    <div class="form-group">
-      <label class="form-label" for="middle_name">Middle Name</label>
-      <input type="text" name="middle_name" id="middle_name" class="form-control" maxlength="50" value="<?php echo Helper::e($w['middle_name'] ?? ''); ?>">
-    </div>
-  </div>
-
   <div class="form-group">
     <label class="form-label" for="amharic_full_name">Full Name in Amharic (Local Script)</label>
     <input type="text" name="amharic_full_name" id="amharic_full_name" class="form-control" lang="am" maxlength="100" value="<?php echo Helper::e($w['amharic_full_name'] ?? ''); ?>">
@@ -167,7 +156,7 @@ $yearNow       = (int)date('Y');
   <div class="form-row">
     <div class="form-group">
       <label class="form-label" for="phone">Mobile Phone Number <span class="required">*</span></label>
-      <input type="tel" name="phone" id="phone" class="form-control" maxlength="20" value="<?php echo Helper::e($w['phone'] ?? ''); ?>" required>
+      <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="phone" id="phone" class="form-control" maxlength="13" value="<?php echo Helper::e($w['phone'] ?? ''); ?>" required>
       <div class="form-hint">e.g. 09XXXXXXXX or +2519XXXXXXXX.</div>
     </div>
     <div class="form-group">
@@ -354,11 +343,11 @@ $yearNow       = (int)date('Y');
   <div class="form-row">
     <div class="form-group">
       <label class="form-label" for="emergency_contact_phone">Primary Phone Number <span class="required">*</span></label>
-      <input type="tel" name="emergency_contact_phone" id="emergency_contact_phone" class="form-control" maxlength="20" value="<?php echo Helper::e($w['emergency_contact_phone'] ?? ''); ?>" required>
+      <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="emergency_contact_phone" id="emergency_contact_phone" class="form-control" maxlength="13" value="<?php echo Helper::e($w['emergency_contact_phone'] ?? ''); ?>" required>
     </div>
     <div class="form-group">
       <label class="form-label" for="emergency_contact_alternate_phone">Alternate Phone Number</label>
-      <input type="tel" name="emergency_contact_alternate_phone" id="emergency_contact_alternate_phone" class="form-control" maxlength="20" value="<?php echo Helper::e($w['emergency_contact_alternate_phone'] ?? ''); ?>">
+      <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="emergency_contact_alternate_phone" id="emergency_contact_alternate_phone" class="form-control" maxlength="13" value="<?php echo Helper::e($w['emergency_contact_alternate_phone'] ?? ''); ?>">
     </div>
   </div>
 
@@ -392,11 +381,11 @@ $yearNow       = (int)date('Y');
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">Primary Phone Number <span class="required">*</span></label>
-              <input type="tel" name="emergency_contacts[<?php echo $i; ?>][phone_number]" class="form-control" maxlength="20" value="<?php echo Helper::e($emg['phone_number'] ?? ''); ?>">
+              <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="emergency_contacts[<?php echo $i; ?>][phone_number]" class="form-control" maxlength="20" value="<?php echo Helper::e($emg['phone_number'] ?? ''); ?>">
             </div>
             <div class="form-group">
               <label class="form-label">Alternate Phone Number</label>
-              <input type="tel" name="emergency_contacts[<?php echo $i; ?>][alternate_phone]" class="form-control" maxlength="20" value="<?php echo Helper::e($emg['alternate_phone'] ?? ''); ?>">
+              <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="emergency_contacts[<?php echo $i; ?>][alternate_phone]" class="form-control" maxlength="20" value="<?php echo Helper::e($emg['alternate_phone'] ?? ''); ?>">
             </div>
           </div>
           <div class="form-group">
@@ -431,11 +420,11 @@ $yearNow       = (int)date('Y');
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Primary Phone Number <span class="required">*</span></label>
-          <input type="tel" name="emergency_contacts[__IDX__][phone_number]" class="form-control" maxlength="20" value="">
+          <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="emergency_contacts[__IDX__][phone_number]" class="form-control" maxlength="13" value="">
         </div>
         <div class="form-group">
           <label class="form-label">Alternate Phone Number</label>
-          <input type="tel" name="emergency_contacts[__IDX__][alternate_phone]" class="form-control" maxlength="20" value="">
+          <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="emergency_contacts[__IDX__][alternate_phone]" class="form-control" maxlength="13" value="">
         </div>
       </div>
       <div class="form-group">

@@ -17,7 +17,7 @@ if (!Auth::isMasterAdmin() && !RBAC::hasPermission($role, 'emr_admin')) {
 
 // Find employees with expired licenses but active EMR access
 $suspensions = Database::fetchAll(
-    "SELECT e.employee_id, e.first_name, e.last_name, e.employment_status,
+    "SELECT e.employee_id, e.first_name, e.father_name, e.employment_status,
             cc.license_type, cc.expiry_date
      FROM employees e
      JOIN clinical_credentials cc ON e.employee_id = cc.employee_id
@@ -43,7 +43,7 @@ ob_start();
       <tbody>
         <?php foreach ($suspensions as $s): ?>
           <tr>
-            <td><?php echo Helper::e($s['first_name'] . ' ' . $s['last_name']); ?></td>
+            <td><?php echo Helper::e($s['first_name'] . ' ' . $s['father_name']); ?></td>
             <td><?php echo Helper::e($s['license_type']); ?></td>
             <td><?php echo Helper::formatDate($s['expiry_date']); ?></td>
             <td><button class="btn btn-sm btn-danger" onclick="Toast.warning('Suspension action logged (demo).')">Suspend EMR</button></td>

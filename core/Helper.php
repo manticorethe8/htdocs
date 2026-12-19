@@ -185,10 +185,10 @@ class Helper {
      * @param string $lastName
      * @return string
      */
-    public static function generateEmployeeId(string $firstName, string $lastName): string {
+    public static function generateEmployeeId(string $firstName, string $fatherName): string {
         $first = strtolower(preg_replace('/[^a-zA-Z]/', '', $firstName));
-        $last = strtolower(preg_replace('/[^a-zA-Z]/', '', $lastName));
-        return $first . '_' . $last;
+        $father = strtolower(preg_replace('/[^a-zA-Z]/', '', $fatherName));
+        return $first . '_' . $father;
     }
 
     /**

@@ -23,7 +23,7 @@ $role = Auth::role();
 $isMA = Auth::isMasterAdmin();
 $userId = Auth::id();
 
-$where = ['(e.first_name LIKE ? OR e.last_name LIKE ? OR e.employee_id LIKE ?)'];
+$where = ['(e.first_name LIKE ? OR e.father_name LIKE ? OR e.employee_id LIKE ?)'];
 $params = ["%{$query}%", "%{$query}%", "%{$query}%"];
 
 if (!$isMA && $role === 'DEPT_HEAD') {
@@ -38,7 +38,7 @@ $whereSql = implode(' AND ', $where);
 
 try {
     $results = Database::fetchAll(
-        "SELECT e.employee_id, e.first_name, e.last_name, e.email, d.department_name
+        "SELECT e.employee_id, e.first_name, e.father_name, e.email, d.department_name
          FROM employees e
          LEFT JOIN departments d ON e.department_id = d.id
          WHERE {$whereSql}

@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $requestId && in_array($action, ['a
 }
 
 $requests = Database::fetchAll(
-    "SELECT lr.*, e.first_name, e.last_name, e.employee_id, lt.type_name, d.department_name
+    "SELECT lr.*, e.first_name, e.father_name, e.employee_id, lt.type_name, d.department_name
      FROM leave_requests lr
      JOIN employees e ON lr.employee_id = e.employee_id
      JOIN leave_types lt ON lr.leave_type_id = lt.id
@@ -77,7 +77,7 @@ ob_start();
       <tbody>
         <?php foreach ($requests as $req): ?>
           <tr>
-            <td><?php echo Helper::e($req['first_name'] . ' ' . $req['last_name']); ?><br><small style="color:var(--text-muted);"><?php echo Helper::e($req['department_name'] ?? ''); ?></small></td>
+            <td><?php echo Helper::e($req['first_name'] . ' ' . $req['father_name']); ?><br><small style="color:var(--text-muted);"><?php echo Helper::e($req['department_name'] ?? ''); ?></small></td>
             <td><?php echo Helper::e($req['type_name']); ?></td>
             <td><?php echo Helper::formatDate($req['start_date']) . ' - ' . Helper::formatDate($req['end_date']); ?></td>
             <td><?php echo $req['days_requested']; ?></td>

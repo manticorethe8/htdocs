@@ -241,7 +241,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Database::beginTransaction();
 
             // 1. Generate employee_id
-            $baseId = Helper::generateEmployeeId($data['first_name'], $data['last_name']);
+            $baseId = Helper::generateEmployeeId($data['first_name'], $data['father_name']);
             $employeeId = $baseId;
             $suffix = 1;
             while (Database::fetchOne("SELECT 1 FROM employees WHERE employee_id = ?", [$employeeId])) {
@@ -255,7 +255,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             };
             Database::query(
                 "INSERT INTO employees
-                 (employee_id, first_name, last_name, middle_name, father_name, grandfather_name,
+                 (employee_id, first_name, father_name, grandfather_name,
                   amharic_full_name, title, email, work_email, phone,
                   date_of_birth, place_of_birth, gender, nationality, national_id,
                   passport_number, passport_expiry_date, work_permit_number, work_permit_expiry_date,
@@ -266,12 +266,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   photo_path, department_id, job_title_id, job_grade_id, work_location_id,
                   hire_date, contract_type, contract_end_date, probation_end_date,
                   line_manager_id, employment_status, profile_completion_pct)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 [
                     $employeeId,
                     $data['first_name'],
-                    $data['last_name'],
-                    $s($data['middle_name'] ?? null),
                     $s($data['father_name'] ?? null),
                     $s($data['grandfather_name'] ?? null),
                     $s($data['amharic_full_name'] ?? null),
@@ -441,7 +439,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!empty($data['system_username']) || !empty($data['system_role_id'])) {
                 $username = !empty($data['system_username'])
                     ? $data['system_username']
-                    : strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $data['first_name'] . $data['last_name']));
+                    : strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $data['first_name'] . $data['father_name']));
 
                 // Ensure unique username
                 $baseUser = $username;
@@ -464,7 +462,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         !empty($data['email']) ? $data['email'] : null,
                         $passwordHash,
                         $data['first_name'],
-                        $data['last_name'],
+                        $data['father_name'],
                         $data['phone'] ?? null,
                         $employeeId
                     ]
@@ -485,7 +483,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!empty($data['send_welcome_email'])) {
                     Mailer::sendWelcome(
                         !empty($data['email']) ? $data['email'] : $username . '@placeholder.local',
-                        $data['first_name'] . ' ' . $data['last_name'],
+                        $data['first_name'] . ' ' . $data['father_name'],
                         $username,
                         $tempPassword
                     );
@@ -501,7 +499,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // 9. Audit trail
             AuditTrail::log('employees', $employeeId, 'create', null, [
                 'first_name' => $data['first_name'],
-                'last_name'  => $data['last_name'],
+                'father_name' => $data['father_name'],
                 'email'      => $data['email'] ?? '(none)',
                 'department' => $data['department_id'],
             ]);

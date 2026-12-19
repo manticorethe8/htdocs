@@ -155,7 +155,7 @@ ob_start();
           </div>
           <div class="form-group">
             <label class="form-label" for="phone">Phone</label>
-            <input type="tel" name="phone" id="phone" class="form-control" value="<?php echo Helper::e($wizardData['phone'] ?? ''); ?>">
+            <input type="tel" name="phone" id="phone" class="form-control" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" maxlength="13" placeholder="09XXXXXXXX or +2519XXXXXXXX" value="<?php echo Helper::e($wizardData['phone'] ?? ''); ?>">
           </div>
         </div>
         <div class="card-footer">

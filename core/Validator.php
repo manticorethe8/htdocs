@@ -69,8 +69,8 @@ class Validator {
                 break;
 
             case 'phone':
-                if ($value !== null && $value !== '' && !preg_match('/^[+]?[0-9\s\-()]{7,20}$/', $value)) {
-                    $this->errors[$field] = "{$label} must be a valid phone number.";
+                if ($value !== null && $value !== '' && !preg_match('/^(?:\+2519\d{8}|09\d{8})$/', trim((string)$value))) {
+                    $this->errors[$field] = "{$label} must be an Ethiopian number (09XXXXXXXX or +2519XXXXXXXX).";
                     return false;
                 }
                 break;
