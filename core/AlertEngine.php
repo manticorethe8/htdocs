@@ -163,7 +163,7 @@ class AlertEngine {
         $count = 0;
         try {
             $critical = Database::fetchAll(
-                "SELECT employee_id, contract_end_date, first_name, last_name,
+                "SELECT employee_id, contract_end_date, first_name, father_name,
                         DATEDIFF(contract_end_date, CURDATE()) as days_remaining
                  FROM employees
                  WHERE employment_status = 'active' AND contract_end_date IS NOT NULL
@@ -175,7 +175,7 @@ class AlertEngine {
                     'critical',
                     'CONTRACT_EXPIRY_CRITICAL',
                     'Contract Ending Soon',
-                    "Contract for {$row['first_name']} {$row['last_name']} ({$row['employee_id']}) ends in {$row['days_remaining']} days.",
+                    "Contract for {$row['first_name']} {$row['father_name']} ({$row['employee_id']}) ends in {$row['days_remaining']} days.",
                     'employees',
                     $row['employee_id']
                 )) {
@@ -197,7 +197,7 @@ class AlertEngine {
         $count = 0;
         try {
             $rows = Database::fetchAll(
-                "SELECT ch.id, ch.employee_id, ch.medical_fitness_expiry_date, e.first_name, e.last_name
+                "SELECT ch.id, ch.employee_id, ch.medical_fitness_expiry_date, e.first_name, e.father_name
                  FROM compliance_health ch
                  JOIN employees e ON ch.employee_id = e.employee_id
                  WHERE ch.medical_fitness_expiry_date IS NOT NULL
@@ -208,7 +208,7 @@ class AlertEngine {
                     'critical',
                     'MEDICAL_FITNESS_EXPIRED',
                     'Medical Fitness Expired',
-                    "Medical fitness for {$row['first_name']} {$row['last_name']} ({$row['employee_id']}) has expired.",
+                    "Medical fitness for {$row['first_name']} {$row['father_name']} ({$row['employee_id']}) has expired.",
                     'compliance_health',
                     (string)$row['id']
                 )) {
@@ -230,7 +230,7 @@ class AlertEngine {
         $count = 0;
         try {
             $rows = Database::fetchAll(
-                "SELECT ch.id, ch.employee_id, ch.tb_screening_date, e.first_name, e.last_name
+                "SELECT ch.id, ch.employee_id, ch.tb_screening_date, e.first_name, e.father_name
                  FROM compliance_health ch
                  JOIN employees e ON ch.employee_id = e.employee_id
                  WHERE ch.tb_screening_date IS NOT NULL
@@ -242,7 +242,7 @@ class AlertEngine {
                     'critical',
                     'TB_SCREENING_OVERDUE',
                     'TB Screening Overdue',
-                    "TB screening for {$row['first_name']} {$row['last_name']} ({$row['employee_id']}) is overdue.",
+                    "TB screening for {$row['first_name']} {$row['father_name']} ({$row['employee_id']}) is overdue.",
                     'compliance_health',
                     (string)$row['id']
                 )) {
@@ -265,7 +265,7 @@ class AlertEngine {
         try {
             // This is a simplified check; full implementation would check per-vaccine requirements
             $rows = Database::fetchAll(
-                "SELECT ch.id, ch.employee_id, e.first_name, e.last_name
+                "SELECT ch.id, ch.employee_id, e.first_name, e.father_name
                  FROM compliance_health ch
                  JOIN employees e ON ch.employee_id = e.employee_id
                  WHERE ch.vaccination_mandatory = 1 AND ch.vaccination_date IS NULL"
@@ -275,7 +275,7 @@ class AlertEngine {
                     'warning',
                     'VACCINATION_MISSING',
                     'Mandatory Vaccination Missing',
-                    "Mandatory vaccination missing for {$row['first_name']} {$row['last_name']} ({$row['employee_id']}).",
+                    "Mandatory vaccination missing for {$row['first_name']} {$row['father_name']} ({$row['employee_id']}).",
                     'compliance_health',
                     (string)$row['id']
                 )) {
@@ -331,7 +331,7 @@ class AlertEngine {
         $count = 0;
         try {
             $rows = Database::fetchAll(
-                "SELECT employee_id, first_name, last_name, probation_end_date,
+                "SELECT employee_id, first_name, father_name, probation_end_date,
                         DATEDIFF(probation_end_date, CURDATE()) as days_remaining
                  FROM employees
                  WHERE employment_status = 'active' AND probation_end_date IS NOT NULL
@@ -343,7 +343,7 @@ class AlertEngine {
                     'warning',
                     'PROBATION_END_APPROACHING',
                     'Probation End Approaching',
-                    "Probation for {$row['first_name']} {$row['last_name']} ({$row['employee_id']}) ends in {$row['days_remaining']} days.",
+                    "Probation for {$row['first_name']} {$row['father_name']} ({$row['employee_id']}) ends in {$row['days_remaining']} days.",
                     'employees',
                     $row['employee_id']
                 )) {
@@ -366,7 +366,7 @@ class AlertEngine {
         try {
             // Terminated employees with active EMR access
             $rows = Database::fetchAll(
-                "SELECT e.employee_id, e.first_name, e.last_name
+                "SELECT e.employee_id, e.first_name, e.father_name
                  FROM employees e
                  WHERE e.employment_status = 'terminated'
                  AND EXISTS (SELECT 1 FROM employee_privileges ep 
@@ -379,7 +379,7 @@ class AlertEngine {
                     'critical',
                     'EMR_ACCESS_TERMINATED',
                     'EMR Access for Terminated Employee',
-                    "Terminated employee {$row['first_name']} {$row['last_name']} ({$row['employee_id']}) still has EMR access.",
+                    "Terminated employee {$row['first_name']} {$row['father_name']} ({$row['employee_id']}) still has EMR access.",
                     'employees',
                     $row['employee_id']
                 )) {

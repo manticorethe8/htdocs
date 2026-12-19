@@ -16,7 +16,7 @@ if (!Auth::isMasterAdmin() && !RBAC::hasPermission($role, 'attendance_admin')) {
 }
 
 $weekStart = $_GET['week_start'] ?? date('Y-m-d', strtotime('monday this week'));
-$employees = Database::fetchAll("SELECT employee_id, first_name, last_name FROM employees WHERE employment_status = 'active' ORDER BY first_name LIMIT 20");
+$employees = Database::fetchAll("SELECT employee_id, first_name, father_name FROM employees WHERE employment_status = 'active' ORDER BY first_name LIMIT 20");
 $shifts = Database::fetchAll("SELECT id, shift_name, shift_code FROM shift_groups WHERE is_active = 1");
 
 $weekDates = [];
@@ -65,7 +65,7 @@ ob_start();
         <?php foreach ($employees as $emp): ?>
           <tr>
             <td style="position:sticky;left:0;background:var(--white);z-index:10;font-weight:500;">
-              <?php echo Helper::e($emp['first_name'] . ' ' . $emp['last_name']); ?>
+              <?php echo Helper::e($emp['first_name'] . ' ' . $emp['father_name']); ?>
             </td>
             <?php foreach ($weekDates as $date): 
               $assigned = $rosterMap[$emp['employee_id']][$date] ?? null;

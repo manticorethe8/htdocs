@@ -35,7 +35,7 @@ if ($targetEmpId) {
 $whereSql = implode(' AND ', $where);
 
 $balances = Database::fetchAll(
-    "SELECT lb.*, e.first_name, e.last_name, lt.type_name
+    "SELECT lb.*, e.first_name, e.father_name, lt.type_name
      FROM leave_balances lb
      JOIN employees e ON lb.employee_id = e.employee_id
      JOIN leave_types lt ON lb.leave_type_id = lt.id
@@ -71,7 +71,7 @@ ob_start();
           $remaining = $b['entitlement_days'] + $b['carried_over_days'] - $b['used_days'] - $b['pending_days'];
         ?>
           <tr>
-            <td><?php echo Helper::e($b['first_name'] . ' ' . $b['last_name']); ?></td>
+            <td><?php echo Helper::e($b['first_name'] . ' ' . $b['father_name']); ?></td>
             <td><?php echo Helper::e($b['type_name']); ?></td>
             <td><?php echo number_format($b['entitlement_days'], 1); ?></td>
             <td><?php echo number_format($b['used_days'], 1); ?></td>

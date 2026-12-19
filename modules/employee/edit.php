@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $sectionFields = [
             'personal' => [
-                'title', 'first_name', 'last_name', 'middle_name', 'father_name', 'grandfather_name',
+                'title', 'first_name', 'father_name', 'grandfather_name',
                 'amharic_full_name', 'gender', 'date_of_birth', 'place_of_birth', 'marital_status',
                 'nationality', 'national_id', 'passport_number', 'passport_expiry_date',
                 'work_permit_number', 'work_permit_expiry_date',
@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Fields where an empty string must be stored as NULL.
         $nullable = Module1::nullableFields();
         // NOT NULL text fields that must never be blank.
-        $neverEmpty = ['first_name', 'last_name', 'hire_date'];
+        $neverEmpty = ['first_name', 'hire_date'];
 
         // ── Module 1: equivalency/COC document uploads (education) ──
         if ($section === 'education' && isset($_FILES['equivalency_doc']) && is_array($_FILES['equivalency_doc']['name'] ?? null)) {
@@ -262,7 +262,7 @@ $isMarried    = ($emp['marital_status'] ?? '') === 'married';
 $yearNow      = (int)date('Y');
 
 $pageTitle = 'Edit Employee';
-$pageDescription = 'Editing: ' . Helper::e($emp['first_name'] . ' ' . $emp['last_name']);
+$pageDescription = 'Editing: ' . Helper::e($emp['first_name'] . ' ' . $emp['father_name']);
 
 ob_start();
 ?>
@@ -298,16 +298,6 @@ ob_start();
         <div class="form-group">
           <label class="form-label">Grandfather's Name <span class="required">*</span></label>
           <input type="text" name="grandfather_name" class="form-control" maxlength="50" value="<?php echo Helper::e($emp['grandfather_name'] ?? ''); ?>" required>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label">Last Name <span class="required">*</span></label>
-          <input type="text" name="last_name" class="form-control" maxlength="50" value="<?php echo Helper::e($emp['last_name']); ?>" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Middle Name</label>
-          <input type="text" name="middle_name" class="form-control" maxlength="50" value="<?php echo Helper::e($emp['middle_name'] ?? ''); ?>">
         </div>
       </div>
       <div class="form-group">
@@ -399,7 +389,7 @@ ob_start();
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Mobile Phone Number <span class="required">*</span></label>
-          <input type="tel" name="phone" class="form-control" maxlength="20" value="<?php echo Helper::e($emp['phone'] ?? ''); ?>" required>
+          <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="phone" class="form-control" maxlength="13" value="<?php echo Helper::e($emp['phone'] ?? ''); ?>" required>
           <div class="form-hint">e.g. 09XXXXXXXX or +2519XXXXXXXX.</div>
         </div>
         <div class="form-group">
@@ -600,11 +590,11 @@ ob_start();
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Primary Phone Number <span class="required">*</span></label>
-          <input type="tel" name="emergency_contact_phone" class="form-control" maxlength="20" value="<?php echo Helper::e($emp['emergency_contact_phone'] ?? ''); ?>" required>
+          <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="emergency_contact_phone" class="form-control" maxlength="13" value="<?php echo Helper::e($emp['emergency_contact_phone'] ?? ''); ?>" required>
         </div>
         <div class="form-group">
           <label class="form-label">Alternate Phone Number</label>
-          <input type="tel" name="emergency_contact_alternate_phone" class="form-control" maxlength="20" value="<?php echo Helper::e($emp['emergency_contact_alternate_phone'] ?? ''); ?>">
+          <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="emergency_contact_alternate_phone" class="form-control" maxlength="13" value="<?php echo Helper::e($emp['emergency_contact_alternate_phone'] ?? ''); ?>">
         </div>
       </div>
       <div class="form-group">
@@ -636,11 +626,11 @@ ob_start();
               <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">Primary Phone Number <span class="required">*</span></label>
-                  <input type="tel" name="emergency_contacts[<?php echo $i; ?>][phone_number]" class="form-control" maxlength="20" value="<?php echo Helper::e($emg['phone_number']); ?>">
+                  <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="emergency_contacts[<?php echo $i; ?>][phone_number]" class="form-control" maxlength="20" value="<?php echo Helper::e($emg['phone_number']); ?>">
                 </div>
                 <div class="form-group">
                   <label class="form-label">Alternate Phone Number</label>
-                  <input type="tel" name="emergency_contacts[<?php echo $i; ?>][alternate_phone]" class="form-control" maxlength="20" value="<?php echo Helper::e($emg['alternate_phone'] ?? ''); ?>">
+                  <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="emergency_contacts[<?php echo $i; ?>][alternate_phone]" class="form-control" maxlength="20" value="<?php echo Helper::e($emg['alternate_phone'] ?? ''); ?>">
                 </div>
               </div>
               <div class="form-group">
@@ -675,11 +665,11 @@ ob_start();
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">Primary Phone Number <span class="required">*</span></label>
-              <input type="tel" name="emergency_contacts[__IDX__][phone_number]" class="form-control" maxlength="20" value="">
+              <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="emergency_contacts[__IDX__][phone_number]" class="form-control" maxlength="13" value="">
             </div>
             <div class="form-group">
               <label class="form-label">Alternate Phone Number</label>
-              <input type="tel" name="emergency_contacts[__IDX__][alternate_phone]" class="form-control" maxlength="20" value="">
+              <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" name="emergency_contacts[__IDX__][alternate_phone]" class="form-control" maxlength="13" value="">
             </div>
           </div>
           <div class="form-group">

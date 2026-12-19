@@ -44,6 +44,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Phone must be an Ethiopian number when it changes.
+    $phone = trim($_POST['phone'] ?? '');
+    if ($phone !== $user['phone'] && $phone !== '' && !preg_match('/^(?:\+2519\d{8}|09\d{8})$/', $phone)) {
+        $error = 'Phone must be an Ethiopian number (09XXXXXXXX or +2519XXXXXXXX).';
+        $updates = [];
+        $params = [];
+    }
+
     $isActive = isset($_POST['is_active']) ? 1 : 0;
     if ($isActive !== (int)$user['is_active']) {
         $updates[] = "is_active = ?";
@@ -130,7 +138,7 @@ ob_start();
           </div>
           <div class="form-group">
             <label class="form-label" for="phone">Phone</label>
-            <input type="tel" name="phone" id="phone" class="form-control" value="<?php echo Helper::e($user['phone'] ?? ''); ?>">
+            <input type="tel" name="phone" id="phone" class="form-control" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" maxlength="13" placeholder="09XXXXXXXX or +2519XXXXXXXX" value="<?php echo Helper::e($user['phone'] ?? ''); ?>">
           </div>
 
           <div style="margin-top:var(--gap-card);padding-top:var(--gap-card);border-top:1px solid var(--border);">

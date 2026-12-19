@@ -11,7 +11,7 @@ require_once __DIR__ . '/../../core/Auth.php';
 Auth::requireAuth();
 
 $licenses = Database::fetchAll(
-    "SELECT cc.*, e.first_name, e.last_name,
+    "SELECT cc.*, e.first_name, e.father_name,
             DATEDIFF(cc.expiry_date, CURDATE()) as days_remaining
      FROM clinical_credentials cc
      JOIN employees e ON cc.employee_id = e.employee_id
@@ -39,7 +39,7 @@ ob_start();
           $statusText = $days < 0 ? 'Expired' : ($days <= 30 ? 'Critical' : ($days <= 90 ? 'Warning' : 'Valid'));
         ?>
           <tr>
-            <td><?php echo Helper::e($lic['first_name'] . ' ' . $lic['last_name']); ?></td>
+            <td><?php echo Helper::e($lic['first_name'] . ' ' . $lic['father_name']); ?></td>
             <td><?php echo Helper::e($lic['license_type']); ?></td>
             <td><?php echo Helper::e($lic['license_number']); ?></td>
             <td><?php echo Helper::e($lic['issuing_body']); ?></td>

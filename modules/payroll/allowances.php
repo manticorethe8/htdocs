@@ -16,7 +16,7 @@ if (!Auth::isMasterAdmin() && !RBAC::hasPermission($role, 'payroll_admin')) {
 }
 
 $types = Database::fetchAll("SELECT * FROM allowance_types WHERE is_active = 1 ORDER BY type_name");
-$employees = Database::fetchAll("SELECT employee_id, first_name, last_name FROM employees WHERE employment_status = 'active' ORDER BY first_name");
+$employees = Database::fetchAll("SELECT employee_id, first_name, father_name FROM employees WHERE employment_status = 'active' ORDER BY first_name");
 
 $error = '';
 $success = '';
@@ -89,7 +89,7 @@ ob_start();
             <select name="employee_id" class="form-select" required>
               <option value="">Select...</option>
               <?php foreach ($employees as $e): ?>
-                <option value="<?php echo $e['employee_id']; ?>"><?php echo Helper::e($e['first_name'] . ' ' . $e['last_name']); ?></option>
+                <option value="<?php echo $e['employee_id']; ?>"><?php echo Helper::e($e['first_name'] . ' ' . $e['father_name']); ?></option>
               <?php endforeach; ?>
             </select>
           </div>

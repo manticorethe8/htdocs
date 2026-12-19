@@ -28,7 +28,7 @@ if ($deptId) {
 $whereSql = implode(' AND ', $where);
 
 $leaves = Database::fetchAll(
-    "SELECT lr.*, e.first_name, e.last_name, lt.type_name, lt.type_code
+    "SELECT lr.*, e.first_name, e.father_name, lt.type_name, lt.type_code
      FROM leave_requests lr
      JOIN employees e ON lr.employee_id = e.employee_id
      JOIN leave_types lt ON lr.leave_type_id = lt.id
@@ -92,8 +92,8 @@ ob_start();
         <div style="min-height:80px;padding:6px;border:1px solid var(--border);border-radius:6px;background:<?php echo $isToday ? 'rgba(0,201,167,0.08)' : 'var(--white)'; ?>;">
           <div style="font-weight:600;font-size:0.875rem;<?php echo $isToday ? 'color:var(--accent);' : ''; ?>"><?php echo $d; ?></div>
           <?php foreach (array_slice($dayLvs, 0, 2) as $lv): ?>
-            <div style="font-size:0.6875rem;margin-top:2px;padding:2px 4px;border-radius:4px;background:var(--bg-light);color:var(--text-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="<?php echo Helper::e($lv['first_name'] . ' ' . $lv['last_name']); ?>">
-              <?php echo Helper::e(Helper::truncate($lv['first_name'] . ' ' . $lv['last_name'], 12)); ?>
+            <div style="font-size:0.6875rem;margin-top:2px;padding:2px 4px;border-radius:4px;background:var(--bg-light);color:var(--text-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="<?php echo Helper::e($lv['first_name'] . ' ' . $lv['father_name']); ?>">
+              <?php echo Helper::e(Helper::truncate($lv['first_name'] . ' ' . $lv['father_name'], 12)); ?>
             </div>
           <?php endforeach; ?>
           <?php if (count($dayLvs) > 2): ?>

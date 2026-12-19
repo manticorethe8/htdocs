@@ -22,7 +22,7 @@ try {
 
     $emp = Database::fetchOne(
         "SELECT e.*, d.department_name, jt.title_name, jg.grade_name, wl.location_name,
-                lm.first_name as lm_first_name, lm.last_name as lm_last_name
+                lm.first_name as lm_first_name, lm.father_name as lm_father_name
          FROM employees e
          LEFT JOIN departments d ON e.department_id = d.id
          LEFT JOIN job_titles jt ON e.job_title_id = jt.id
@@ -80,7 +80,7 @@ try {
 }
 
 $pageTitle = 'Employee Profile';
-$pageDescription = Helper::e($emp['first_name'] . ' ' . $emp['last_name']);
+$pageDescription = Helper::e($emp['first_name'] . ' ' . $emp['father_name']);
 
 ob_start();
 ?>
@@ -90,10 +90,10 @@ ob_start();
     <div class="profile-card">
       <div class="profile-card-cover"></div>
       <div class="profile-card-avatar">
-        <?php echo strtoupper(substr($emp['first_name'], 0, 1) . substr($emp['last_name'], 0, 1)); ?>
+        <?php echo strtoupper(substr($emp['first_name'], 0, 1) . substr($emp['father_name'], 0, 1)); ?>
       </div>
       <div class="profile-card-body">
-        <div class="profile-card-name"><?php echo Helper::e($emp['first_name'] . ' ' . $emp['last_name']); ?></div>
+        <div class="profile-card-name"><?php echo Helper::e($emp['first_name'] . ' ' . $emp['father_name']); ?></div>
         <div class="profile-card-role"><?php echo Helper::e($emp['title_name'] ?? 'N/A'); ?></div>
         <div style="margin-top:var(--gap-element);">
           <span class="badge badge-success"><?php echo ucfirst(str_replace('_', ' ', $emp['employment_status'])); ?></span>
@@ -136,7 +136,7 @@ ob_start();
           <div class="m1-section-title">Identity</div>
           <div class="form-row">
             <?php echo $m1Cell('Title', $m1Val($emp['title'] ?? null)); ?>
-            <?php echo $m1Cell('Full Name', Helper::e(trim(($emp['first_name'] ?? '') . ' ' . ($emp['middle_name'] ?? '') . ' ' . ($emp['last_name'] ?? '')))); ?>
+            <?php echo $m1Cell('Full Name', Helper::e(trim(($emp['first_name'] ?? '') . ' ' . ($emp['father_name'] ?? '') . ' ' . ($emp['grandfather_name'] ?? '')))); ?>
           </div>
           <div class="form-row">
             <?php echo $m1Cell("Father's Name", $m1Val($emp['father_name'] ?? null)); ?>
@@ -328,7 +328,7 @@ ob_start();
             <div class="form-group"><label class="form-label">Hire Date</label><div class="form-control" style="background:var(--bg-light);"><?php echo Helper::formatDate($emp['hire_date']); ?></div></div>
             <div class="form-group"><label class="form-label">Contract Type</label><div class="form-control" style="background:var(--bg-light);"><?php echo ucfirst(str_replace('_', ' ', $emp['contract_type'])); ?></div></div>
           </div>
-          <div class="form-group"><label class="form-label">Line Manager</label><div class="form-control" style="background:var(--bg-light);"><?php echo Helper::e(($emp['lm_first_name'] ?? '') . ' ' . ($emp['lm_last_name'] ?? 'N/A')); ?></div></div>
+          <div class="form-group"><label class="form-label">Line Manager</label><div class="form-control" style="background:var(--bg-light);"><?php echo Helper::e(($emp['lm_first_name'] ?? '') . ' ' . ($emp['lm_father_name'] ?? 'N/A')); ?></div></div>
         </div>
 
         <div id="tab-clinical" class="tab-content" style="display:none;">

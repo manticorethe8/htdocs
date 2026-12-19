@@ -18,7 +18,7 @@ try {
             $action = $_GET['action'] ?? 'providers';
             if ($action === 'providers') {
                 $providers = Database::fetchAll(
-                    "SELECT e.employee_id, e.first_name, e.last_name, e.email, e.phone,
+                    "SELECT e.employee_id, e.first_name, e.father_name, e.email, e.phone,
                             d.department_name, jt.title_name,
                             cc.license_type, cc.license_number, cc.expiry_date
                      FROM employees e

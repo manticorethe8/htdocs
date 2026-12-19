@@ -34,7 +34,7 @@ if (!$isMA && $role === 'DEPT_HEAD') {
 }
 
 if ($search) {
-    $where[] = "(e.first_name LIKE ? OR e.last_name LIKE ? OR e.employee_id LIKE ? OR e.email LIKE ?)";
+    $where[] = "(e.first_name LIKE ? OR e.father_name LIKE ? OR e.employee_id LIKE ? OR e.email LIKE ?)";
     $like = "%{$search}%";
     $params = array_merge($params, [$like, $like, $like, $like]);
 }
@@ -269,10 +269,10 @@ ob_start();
 
             <td>
                <div class="emp-cell">
-                 <div class="avatar"><?php echo strtoupper(substr($emp['first_name'], 0, 1) . substr($emp['last_name'], 0, 1)); ?>
+                 <div class="avatar"><?php echo strtoupper(substr($emp['first_name'], 0, 1) . substr($emp['father_name'], 0, 1)); ?>
                 </div>
                 <div>
-                <div class="emp-name"><?php echo Helper::e($emp['first_name'] . ' ' . $emp['last_name']); ?></div>
+                <div class="emp-name"><?php echo Helper::e($emp['first_name'] . ' ' . $emp['father_name']); ?></div>
               <div class="emp-email"><?php echo Helper::e($emp['email']); ?></div>
             </div>
           </div>

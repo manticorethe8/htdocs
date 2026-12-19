@@ -18,7 +18,7 @@ if (!Auth::isMasterAdmin() && !RBAC::hasPermission($role, 'emr_admin')) {
 $mappings = [
     ['emdm' => 'employees.employee_id', 'emr' => 'providers.provider_code', 'transform' => 'direct'],
     ['emdm' => 'employees.first_name', 'emr' => 'providers.first_name', 'transform' => 'direct'],
-    ['emdm' => 'employees.last_name', 'emr' => 'providers.last_name', 'transform' => 'direct'],
+    ['emdm' => 'employees.father_name', 'emr' => 'providers.last_name', 'transform' => 'direct'],
     ['emdm' => 'employees.email', 'emr' => 'providers.email', 'transform' => 'direct'],
     ['emdm' => 'clinical_credentials.license_number', 'emr' => 'providers.license_id', 'transform' => 'direct'],
     ['emdm' => 'clinical_credentials.expiry_date', 'emr' => 'providers.license_expiry', 'transform' => 'date_format'],

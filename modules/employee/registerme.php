@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data = $_SESSION[$wizardKey];
 
     // ── VALIDATION ───────────────────────────────────────────────────
-    $required = ['first_name', 'last_name', 'email', 'department_id', 'job_title_id', 'hire_date'];
+    $required = ['first_name', 'email', 'department_id', 'job_title_id', 'hire_date'];
     foreach ($required as $field) {
         if (empty($data[$field])) {
             $error = 'Please complete all required fields (Steps 1-2). Click Back to review.';
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Database::beginTransaction();
 
             // 1. Generate employee_id
-            $baseId = Helper::generateEmployeeId($data['first_name'], $data['last_name']);
+            $baseId = Helper::generateEmployeeId($data['first_name'], $data['father_name']);
             $employeeId = $baseId;
             $suffix = 1;
             while (Database::fetchOne("SELECT 1 FROM employees WHERE employee_id = ?", [$employeeId])) {
@@ -84,18 +84,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // 2. Insert employees
             Database::query(
                 "INSERT INTO employees
-                 (employee_id, first_name, last_name, middle_name, email, phone,
+                 (employee_id, first_name, email, phone,
                   date_of_birth, gender, nationality, marital_status, address,
                   emergency_contact_name, emergency_contact_phone, photo_path,
                   department_id, job_title_id, job_grade_id, work_location_id,
                   hire_date, contract_type, contract_end_date, probation_end_date,
                   line_manager_id, employment_status, profile_completion_pct)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 [
                     $employeeId,
                     $data['first_name'],
-                    $data['last_name'],
-                    $data['middle_name'] ?? null,
                     $data['email'],
                     $data['phone'] ?? null,
                     $data['date_of_birth'] ?: null,
@@ -236,7 +234,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!empty($data['system_username']) || !empty($data['system_role_id'])) {
                 $username = !empty($data['system_username'])
                     ? $data['system_username']
-                    : strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $data['first_name'] . $data['last_name']));
+                    : strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $data['first_name'] . $data['father_name']));
 
                 // Ensure unique username
                 $baseUser = $username;
@@ -259,7 +257,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $data['email'],
                         $passwordHash,
                         $data['first_name'],
-                        $data['last_name'],
+                        $data['father_name'],
                         $data['phone'] ?? null,
                         $employeeId
                     ]
@@ -280,7 +278,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!empty($data['send_welcome_email'])) {
                     Mailer::sendWelcome(
                         $data['email'],
-                        $data['first_name'] . ' ' . $data['last_name'],
+                        $data['first_name'] . ' ' . $data['father_name'],
                         $username,
                         $tempPassword
                     );
@@ -296,7 +294,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // 9. Audit trail
             AuditTrail::log('employees', $employeeId, 'create', null, [
                 'first_name' => $data['first_name'],
-                'last_name'  => $data['last_name'],
+                'father_name' => $data['father_name'],
                 'email'      => $data['email'],
                 'department' => $data['department_id'],
             ]);
@@ -684,15 +682,6 @@ label.form-label{
             <input type="text" class="form-control" required data-label="First name">
             <div class="invalid-feedback">First name is required.</div>
           </div>
-          <div class="col-md-4">
-            <label class="form-label" data-label="Middle name">Middle Name</label>
-            <input type="text" class="form-control" data-label="Middle name">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label" data-label="Last name">Last Name <span class="req">*</span></label>
-            <input type="text" class="form-control" required data-label="Last name">
-            <div class="invalid-feedback">Last name is required.</div>
-          </div>
 
           <div class="col-md-4">
             <label class="form-label" data-label="Date of birth">Date of Birth <span class="req">*</span></label>
@@ -752,12 +741,12 @@ label.form-label{
           </div>
           <div class="col-md-6">
             <label class="form-label" data-label="Mobile number">Mobile Number <span class="req">*</span></label>
-            <input type="tel" class="form-control" required placeholder="+1 555 000 0000" data-label="Mobile number">
+            <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" class="form-control" required placeholder="09XXXXXXXX or +2519XXXXXXXX" data-label="Mobile number">
             <div class="invalid-feedback">Mobile number is required.</div>
           </div>
           <div class="col-md-6">
             <label class="form-label" data-label="Alternate phone">Alternate Phone</label>
-            <input type="tel" class="form-control" data-label="Alternate phone">
+            <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" class="form-control" data-label="Alternate phone" placeholder="09XXXXXXXX or +2519XXXXXXXX">
           </div>
 
           <div class="col-12"><div class="section-tag"><i class="fa-solid fa-location-dot"></i>Current Address</div></div>
@@ -944,12 +933,12 @@ label.form-label{
           </div>
           <div class="col-md-6">
             <label class="form-label" data-label="Emergency phone">Phone Number <span class="req">*</span></label>
-            <input type="tel" class="form-control" required data-label="Emergency phone">
+            <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" class="form-control" required data-label="Emergency phone" placeholder="09XXXXXXXX or +2519XXXXXXXX">
             <div class="invalid-feedback">Required.</div>
           </div>
           <div class="col-md-6">
             <label class="form-label" data-label="Emergency alternate phone">Alternate Phone</label>
-            <input type="tel" class="form-control" data-label="Emergency alternate phone">
+            <input type="tel" pattern="(?:\+2519\d{8}|09\d{8})" title="09XXXXXXXX or +2519XXXXXXXX" class="form-control" data-label="Emergency alternate phone" placeholder="09XXXXXXXX or +2519XXXXXXXX">
           </div>
           <div class="col-12">
             <label class="form-label" data-label="Emergency contact address">Address</label>

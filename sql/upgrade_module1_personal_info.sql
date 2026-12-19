@@ -130,3 +130,11 @@ CREATE TABLE IF NOT EXISTS `employee_emergency_contacts` (
 -- ────────────────────────────────────────────────────────────────────
 UPDATE `employees` SET `gender` = NULL WHERE `gender` = 'other';
 ALTER TABLE `employees` MODIFY `gender` enum('male','female') DEFAULT NULL;
+
+-- ────────────────────────────────────────────────────────────────────
+-- Names: Module 1 collects First + Father + Grandfather only — drop the
+-- legacy Western name columns from `employees`. One-shot (a re-run errors
+-- because the columns no longer exist).
+-- ────────────────────────────────────────────────────────────────────
+ALTER TABLE `employees` DROP COLUMN `last_name`;
+ALTER TABLE `employees` DROP COLUMN `middle_name`;

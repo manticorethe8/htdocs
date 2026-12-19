@@ -36,7 +36,7 @@ try {
                 Response::error('Record ID required.');
             }
             $record = Database::fetchOne(
-                "SELECT pr.*, e.first_name, e.last_name
+                "SELECT pr.*, e.first_name, e.father_name
                  FROM payroll_records pr
                  JOIN employees e ON pr.employee_id = e.employee_id
                  WHERE pr.id = ?",

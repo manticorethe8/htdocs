@@ -17,7 +17,7 @@ if (!$recordId) {
 }
 
 $record = Database::fetchOne(
-    "SELECT pr.*, e.first_name, e.last_name, e.employee_id, prr.run_code, prr.pay_period_month, prr.pay_period_year
+    "SELECT pr.*, e.first_name, e.father_name, e.employee_id, prr.run_code, prr.pay_period_month, prr.pay_period_year
      FROM payroll_records pr
      JOIN employees e ON pr.employee_id = e.employee_id
      JOIN payroll_runs prr ON pr.payroll_run_id = prr.id
@@ -54,7 +54,7 @@ ob_start();
 
     <div style="display:flex;justify-content:space-between;margin-bottom:var(--gap-section);padding-bottom:var(--gap-card);border-bottom:2px solid var(--primary);">
       <div>
-        <strong><?php echo Helper::e($record['first_name'] . ' ' . $record['last_name']); ?></strong><br>
+        <strong><?php echo Helper::e($record['first_name'] . ' ' . $record['father_name']); ?></strong><br>
         <span style="color:var(--text-muted);">ID: <?php echo Helper::e($record['employee_id']); ?></span>
       </div>
       <div style="text-align:right;">

@@ -25,7 +25,7 @@ if ($deptId) {
 $whereSql = implode(' AND ', $where);
 
 $records = Database::fetchAll(
-    "SELECT al.*, e.first_name, e.last_name, d.department_name
+    "SELECT al.*, e.first_name, e.father_name, d.department_name
      FROM attendance_logs al
      JOIN employees e ON al.employee_id = e.employee_id
      LEFT JOIN departments d ON e.department_id = d.id
@@ -67,7 +67,7 @@ ob_start();
         <?php foreach ($records as $r): ?>
           <tr>
             <td><?php echo Helper::formatDate($r['log_date']); ?></td>
-            <td><?php echo Helper::e($r['first_name'] . ' ' . $r['last_name']); ?></td>
+            <td><?php echo Helper::e($r['first_name'] . ' ' . $r['father_name']); ?></td>
             <td><?php echo Helper::e($r['department_name'] ?? 'N/A'); ?></td>
             <td><?php echo $r['clock_in'] ?? '-'; ?></td>
             <td><?php echo $r['clock_out'] ?? '-'; ?></td>

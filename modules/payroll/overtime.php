@@ -16,7 +16,7 @@ if (!Auth::isMasterAdmin() && !RBAC::hasPermission($role, 'payroll_admin')) {
 }
 
 $overtimeEntries = Database::fetchAll(
-    "SELECT ot.*, e.first_name, e.last_name
+    "SELECT ot.*, e.first_name, e.father_name
      FROM (
         SELECT al.id, al.employee_id, al.log_date, al.overtime_hours, al.status as approval_status, al.approved_by, 'attendance' as source
         FROM attendance_logs al WHERE al.overtime_hours > 0
@@ -42,7 +42,7 @@ ob_start();
       <tbody>
         <?php foreach ($overtimeEntries as $ot): ?>
           <tr>
-            <td><?php echo Helper::e($ot['first_name'] . ' ' . $ot['last_name']); ?></td>
+            <td><?php echo Helper::e($ot['first_name'] . ' ' . $ot['father_name']); ?></td>
             <td><?php echo Helper::formatDate($ot['log_date']); ?></td>
             <td><?php echo $ot['overtime_hours']; ?></td>
             <td><span class="badge <?php echo $ot['approval_status'] === 'approved' ? 'badge-success' : 'badge-warning'; ?>"><?php echo ucfirst($ot['approval_status'] ?? 'Pending'); ?></span></td>
