@@ -136,7 +136,7 @@ $yearNow       = (int)date('Y');
   </div>
 
   <div class="form-group">
-    <label class="form-label">Employee Photograph <span class="required">*</span></label>
+    <label class="form-label">Employee Photograph</label>
     <div class="form-file">
       <input type="file" name="photo" id="photo" class="form-file-input" accept="image/jpeg,image/png">
       <div class="form-file-label">📁 Upload photo (JPG/PNG — used for the ID badge)</div>
@@ -161,7 +161,7 @@ $yearNow       = (int)date('Y');
     </div>
     <div class="form-group">
       <label class="form-label" for="email">Personal Email Address</label>
-      <input type="email" name="email" id="email" class="form-control" maxlength="100" value="<?php echo Helper::e($w['email'] ?? ''); ?>" data-validate="required|email" required>
+      <input type="email" name="email" id="email" class="form-control" maxlength="100" value="<?php echo Helper::e($w['email'] ?? ''); ?>" data-validate="email">
     </div>
   </div>
 

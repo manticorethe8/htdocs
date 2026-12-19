@@ -71,7 +71,7 @@ const Validation = {
         }
         break;
       case 'phone':
-        if (value && !/^[+]?[0-9\s\-()]{7,20}$/.test(value)) {
+        if (value && !/^(?:\+2519\d{8}|09\d{8})$/.test(value)) {
           return { valid: false, message: `${label} must be a valid phone number.` };
         }
         break;

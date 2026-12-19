@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data = $_SESSION[$wizardKey];
 
     // ── VALIDATION ───────────────────────────────────────────────────
-    $required = ['first_name', 'email', 'department_id', 'job_title_id', 'hire_date'];
+    $required = ['first_name', 'department_id', 'job_title_id', 'hire_date'];
     foreach ($required as $field) {
         if (empty($data[$field])) {
             $error = 'Please complete all required fields (Steps 1-2). Click Back to review.';
@@ -94,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 [
                     $employeeId,
                     $data['first_name'],
-                    $data['email'],
+                    $data['email'] ?? '',
                     $data['phone'] ?? null,
                     $data['date_of_birth'] ?: null,
                     $data['gender'] ?: null,
@@ -254,7 +254,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                      VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1, 0)",
                     [
                         $username,
-                        $data['email'],
+                        $data['email'] ?? '',
                         $passwordHash,
                         $data['first_name'],
                         $data['father_name'],
@@ -275,7 +275,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 // Send welcome email
-                if (!empty($data['send_welcome_email'])) {
+                if (!empty($data['send_welcome_email']) && !empty($data['email'])) {
                     Mailer::sendWelcome(
                         $data['email'],
                         $data['first_name'] . ' ' . $data['father_name'],
@@ -295,7 +295,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             AuditTrail::log('employees', $employeeId, 'create', null, [
                 'first_name' => $data['first_name'],
                 'father_name' => $data['father_name'],
-                'email'      => $data['email'],
+                'email'      => $data['email'] ?? '',
                 'department' => $data['department_id'],
             ]);
 
@@ -735,8 +735,8 @@ label.form-label{
 
         <div class="row g-3">
           <div class="col-md-6">
-            <label class="form-label" data-label="Personal email">Personal Email <span class="req">*</span></label>
-            <input type="email" class="form-control" required data-label="Personal email">
+            <label class="form-label" data-label="Personal email">Personal Email</label>
+            <input type="email" class="form-control" data-label="Personal email">
             <div class="invalid-feedback">A valid email is required.</div>
           </div>
           <div class="col-md-6">

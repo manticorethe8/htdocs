@@ -426,8 +426,8 @@ class Module1
      * ══════════════════════════════════════════════════════════ */
 
     /**
-     * Required step-1 scalar fields (spec R). The employee photograph is
-     * required too but handled separately because it is a file upload.
+     * Required step-1 scalar fields (spec R). The employee photograph and
+     * personal email are optional; a photo is validated only when uploaded.
      *
      * @return array field => label
      */
@@ -443,7 +443,6 @@ class Module1
             'national_id' => 'National ID (Fayda/Kebele)',
             'marital_status' => 'Marital Status',
             'phone' => 'Mobile Phone',
-            'email' => 'Personal Email',
             'residential_region' => 'Residential Region',
             'zone_subcity' => 'Zone / Sub-city',
             'woreda' => 'Woreda',
@@ -654,7 +653,6 @@ class Module1
             'national_id' => 'National ID (Fayda/Kebele)',
             'marital_status' => 'Marital Status',
             'phone' => 'Mobile Phone',
-            'email' => 'Personal Email',
             'residential_region' => 'Residential Region',
             'zone_subcity' => 'Zone / Sub-city',
             'woreda' => 'Woreda',
@@ -955,12 +953,9 @@ class Module1
                     }
                 }
 
-                // Photograph is required (replace or already on file).
+                // Photograph is optional; when uploaded, validate the file.
                 $hasFile = isset($_FILES['photo']) && is_array($_FILES['photo'])
                     && ($_FILES['photo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
-                if (!$hasFile && empty($emp['photo_path'])) {
-                    $errors[] = 'Employee Photograph is required.';
-                }
                 if ($hasFile) {
                     $ext = strtolower(pathinfo((string)$_FILES['photo']['name'], PATHINFO_EXTENSION));
                     if (!in_array($ext, ['jpg', 'jpeg', 'png'], true)) {
