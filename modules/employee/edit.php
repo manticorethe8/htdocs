@@ -180,7 +180,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $params[] = null;
         }
 
-        // ── Employee photograph (spec 1.1 — required) ──
+        // ── Employee photograph (optional; validated when uploaded) ──
         if (!$error && $section === 'personal' && !empty($_FILES['photo']['tmp_name'])) {
             $ext = strtolower(pathinfo((string)$_FILES['photo']['name'], PATHINFO_EXTENSION));
             if (in_array($ext, ['jpg', 'jpeg', 'png'], true) && (int)$_FILES['photo']['size'] <= MAX_UPLOAD_SIZE_BYTES) {
@@ -373,7 +373,7 @@ ob_start();
       </div>
 
       <div class="form-group">
-        <label class="form-label">Employee Photograph <span class="required">*</span></label>
+        <label class="form-label">Employee Photograph</label>
         <div class="form-file">
           <input type="file" name="photo" class="form-file-input" accept="image/jpeg,image/png">
           <div class="form-file-label"><?php echo !empty($emp['photo_path']) ? '✓ Photo on file — choose a file to replace' : '📁 Upload photo (JPG/PNG)'; ?></div>
@@ -393,8 +393,8 @@ ob_start();
           <div class="form-hint">e.g. 09XXXXXXXX or +2519XXXXXXXX.</div>
         </div>
         <div class="form-group">
-          <label class="form-label">Personal Email Address <span class="required">*</span></label>
-          <input type="email" name="email" class="form-control" maxlength="100" value="<?php echo Helper::e($emp['email']); ?>" required>
+          <label class="form-label">Personal Email Address</label>
+          <input type="email" name="email" class="form-control" maxlength="100" value="<?php echo Helper::e($emp['email']); ?>">
         </div>
       </div>
       <div class="form-row">

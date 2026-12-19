@@ -117,13 +117,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
 
-                // Employee photograph is required (spec 1.1) — existing or new upload.
+                // Employee photograph is optional; when uploaded, validate the file.
                 if (!$error) {
-                    $hasExistingPhoto = !empty($_SESSION[$wizardKey]['photo_path']);
                     $newPhoto = !empty($_FILES['photo']['tmp_name']);
-                    if (!$hasExistingPhoto && !$newPhoto) {
-                        $error = 'Employee Photograph is required.';
-                    } elseif ($newPhoto) {
+                    if ($newPhoto) {
                         $pext = strtolower(pathinfo((string)$_FILES['photo']['name'], PATHINFO_EXTENSION));
                         if (!in_array($pext, ['jpg', 'jpeg', 'png'], true)) {
                             $error = 'Employee Photograph must be a JPG or PNG image.';
@@ -202,7 +199,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // ── PRE-SAVE CHECKS ──────────────────────────────────────────────
     $missingFields = [];
-    if (empty($data['photo_path']))   $missingFields[] = 'Employee Photograph (Step 1)';
     if (empty($data['department_id'])) $missingFields[] = 'Department (Step 2)';
     if (empty($data['job_title_id']))  $missingFields[] = 'Job Title (Step 2)';
     if (empty($data['hire_date']))     $missingFields[] = 'Hire Date (Step 2)';
@@ -274,7 +270,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $s($data['grandfather_name'] ?? null),
                     $s($data['amharic_full_name'] ?? null),
                     $s($data['title'] ?? null),
-                    !empty($data['email']) ? $data['email'] : null,
+                    !empty($data['email']) ? $data['email'] : '',
                     $s($data['work_email'] ?? null),
                     $s($data['phone'] ?? null),
                     !empty($data['date_of_birth']) ? $data['date_of_birth'] : null,
@@ -459,7 +455,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                      VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1, 0)",
                     [
                         $username,
-                        !empty($data['email']) ? $data['email'] : null,
+                        !empty($data['email']) ? $data['email'] : '',
                         $passwordHash,
                         $data['first_name'],
                         $data['father_name'],
@@ -680,13 +676,6 @@ function validateWizardNext() {
 
     // Module 1 — step 1 extras (photo, conditionals, repeatable rows, formats)
     if (step === 1) {
-        const photoExisting = document.getElementById('photo_existing');
-        const photoInput = document.querySelector('input[name="photo"]');
-        const hasPhoto = (photoExisting && photoExisting.value === '1') || (photoInput && photoInput.files.length > 0);
-        if (!hasPhoto) {
-            alert('Employee Photograph is required.');
-            return false;
-        }
         if (typeof validateModule1Step1 === 'function' && !validateModule1Step1()) {
             return false;
         }
